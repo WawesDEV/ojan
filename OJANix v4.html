@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="teal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OJANix v4.0 — Cipher Lab</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+(function () {
+  try {
+    var d = document.documentElement, s = localStorage;
+    d.dataset.theme = s.getItem('ojx4_theme') || 'dark';
+    d.dataset.accent = s.getItem('ojx4_accent') || 'teal';
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --primary: #00c896;
+  --primary-rgb: 0, 200, 150;
+  --primary-dark: #009b7d;
+  --primary-contrast: #04140f;
+  --secondary: #7c5cff;
+  --danger: #ff6b6b;
+  --warn: #fbbf24;
+  --ok: #34d399;
+  --radius: 18px;
+  --font: 'Segoe UI', system-ui, -apple-system, Tahoma, Geneva, Verdana, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+}
+html[data-accent="violet"] {
+  --primary: #8b5cf6; --primary-rgb: 139, 92, 246; --primary-dark: #6d3fe0;
+  --primary-contrast: #ffffff; --secondary: #22d3ee;
+}
+html[data-accent="amber"] {
+  --primary: #f5a524; --primary-rgb: 245, 165, 36; --primary-dark: #d98a0b;
+  --primary-contrast: #1b1200; --secondary: #f472b6;
+}
+html[data-accent="rose"] {
+  --primary: #fb7185; --primary-rgb: 251, 113, 133; --primary-dark: #e11d48;
+  --primary-contrast: #ffffff; --secondary: #a78bfa;
+}
+html[data-theme="dark"] {
+  --bg: #070b14;
+  --bg-2: #0b1220;
+  --surface: rgba(17, 25, 42, 0.72);
+  --surface-2: rgba(10, 17, 32, 0.62);
+  --surface-3: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #e8eefb;
+  --muted: #8b98b0;
+  --input-bg: rgba(5, 10, 20, 0.62);
+  --shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+  --toast-bg: #0c1424;
+  --orb-opacity: 0.55;
+}
+html[data-theme="light"] {
+  --bg: #eef2f9;
+  --bg-2: #e3e9f4;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-2: rgba(241, 245, 251, 0.85);
+  --surface-3: rgba(15, 23, 42, 0.05);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --text: #0f172a;
+  --muted: #5b6b84;
+  --input-bg: rgba(248, 250, 253, 0.95);
+  --shadow: 0 20px 50px rgba(30, 41, 59, 0.12);
+  --toast-bg: #0f172a;
+  --orb-opacity: 0.3;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 600px at 8% -10%, rgba(var(--primary-rgb), 0.14), transparent 60%),
+    radial-gradient(900px 600px at 105% 10%, rgba(124, 92, 255, 0.13), transparent 60%),
+    linear-gradient(160deg, var(--bg), var(--bg-2));
+  background-attachment: fixed;
+  padding: 22px 18px 10px;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.3s ease;
+  line-height: 1.45;
+}
+.bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bg-orbs span {
+  position: absolute; border-radius: 50%; filter: blur(90px);
+  opacity: var(--orb-opacity); animation: floatOrb 16s ease-in-out infinite alternate;
+}
+.bg-orbs span:nth-child(1) { width: 420px; height: 420px; background: var(--primary); top: -140px; left: -90px; }
+.bg-orbs span:nth-child(2) { width: 380px; height: 380px; background: var(--secondary); bottom: -160px; right: -80px; animation-delay: -6s; }
+.bg-orbs span:nth-child(3) { width: 260px; height: 260px; background: var(--primary); top: 42%; left: 58%; animation-delay: -11s; opacity: calc(var(--orb-opacity) * 0.6); }
+@keyframes floatOrb {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(40px, -30px, 0) scale(1.12); }
+}
+.app { position: relative; z-index: 1; width: 100%; max-width: 1180px; margin: 0 auto; }
+
+/* ---------- Top bar ---------- */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 13px; }
+.brand-icon {
+  width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center;
+  font-size: 21px; color: var(--primary-contrast);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.35);
+  flex-shrink: 0;
+}
+.brand-icon i { animation: pulseIcon 3s ease-in-out infinite; }
+@keyframes pulseIcon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.brand h1 {
+  font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  display: flex; align-items: center; gap: 9px;
+}
+.brand .ver {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px;
+  color: var(--primary); background: rgba(var(--primary-rgb), 0.13);
+  border: 1px solid rgba(var(--primary-rgb), 0.3); -webkit-text-fill-color: var(--primary);
+}
+.tagline { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 40px; min-width: 40px; padding: 0 11px; border-radius: 12px; cursor: pointer;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+  font: 600 12.5px var(--font); backdrop-filter: blur(10px);
+  transition: color 0.2s, border-color 0.2s, transform 0.2s, background 0.2s;
+}
+.icon-btn:hover { color: var(--primary); border-color: rgba(var(--primary-rgb), 0.5); transform: translateY(-1px); }
+.icon-btn:active { transform: translateY(0) scale(0.97); }
+.swatches { display: flex; gap: 6px; padding: 6px 8px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(10px); }
+.swatch { width: 19px; height: 19px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform 0.2s, box-shadow 0.2s; }
+.swatch:hover { transform: scale(1.15); }
+.swatch.active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px currentColor; }
+.swatch[data-accent="teal"] { background: #00c896; color: #00c896; }
+.swatch[data-accent="violet"] { background: #8b5cf6; color: #8b5cf6; }
+.swatch[data-accent="amber"] { background: #f5a524; color: #f5a524; }
+.swatch[data-accent="rose"] { background: #fb7185; color: #fb7185; }
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex; gap: 6px; padding: 6px; margin-bottom: 18px; border-radius: 15px;
+  background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1; min-width: max-content; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 14px; border-radius: 11px; border: none; cursor: pointer;
+  background: transparent; color: var(--muted); font: 600 13.5px var(--font); white-space: nowrap;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.2s;
+}
+.tab i { font-size: 13px; }
+.tab:hover:not(.active) { color: var(--text); background: var(--surface-3); }
+.tab.active {
+  color: var(--primary-contrast); background: var(--primary);
+  box-shadow: 0 8px 22px rgba(var(--primary-rgb), 0.32);
+}
+
+/* ---------- Panels & cards ---------- */
+.panel { display: none; }
+.panel.active { display: block; animation: panelIn 0.35s ease both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); backdrop-filter: blur(16px); padding: 20px;
+}
+.card + .card, .io-grid + .card, .action-bar + .card, .play-grid + .card, .two-col + .card, .tools-grid + .card { margin-top: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.card-head h2, .card-head h3 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
+.card-head h2 i, .card-head h3 i { color: var(--primary); font-size: 14px; }
+.card-sub { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin: -6px 0 14px; }
+.muted { color: var(--muted); }
+.spacer { flex: 1; }
+
+/* ---------- Switch ---------- */
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; color: var(--muted); user-select: none; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch .track { width: 36px; height: 20px; border-radius: 99px; background: var(--surface-3); border: 1px solid var(--border-strong); position: relative; transition: background 0.25s, border-color 0.25s; flex-shrink: 0; }
+.switch .track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform 0.25s, background 0.25s; }
+.switch input:checked + .track { background: rgba(var(--primary-rgb), 0.3); border-color: var(--primary); }
+.switch input:checked + .track::after { transform: translateX(16px); background: var(--primary); }
+.switch input:focus-visible + .track { box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.25); }
+
+/* ---------- Cipher deck ---------- */
+.cipher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.cipher-tile {
+  position: relative; text-align: left; padding: 11px 12px 11px; border-radius: 13px; cursor: pointer;
+  background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font-family: var(--font);
+  display: flex; flex-direction: column; gap: 7px; transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.cipher-tile:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+.cipher-tile.active {
+  border-color: var(--primary); background: rgba(var(--primary-rgb), 0.11);
+  box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.16);
+}
+.cipher-tile .ct-top { display: flex; align-items: center; gap: 8px; }
+.cipher-tile .ct-ico {
+  width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0;
+  background: rgba(var(--primary-rgb), 0.14); color: var(--primary); font-size: 12.5px; transition: background 0.2s, color 0.2s;
+}
+.cipher-tile.active .ct-ico { background: var(--primary); color: var(--primary-contrast); }
+.cipher-tile .ct-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
+.cipher-tile .ct-desc { font-size: 11.3px; color: var(--muted); line-height: 1.35; }
+.ct-badge {
+  margin-left: auto; font-size: 9px; font-weight: 700; text-transform: uppercase; white-space: nowrap;
+  letter-spacing: 0.05em; padding: 2px 6px; border-radius: 6px; color: var(--muted);
+  background: var(--surface-3); border: 1px solid var(--border);
+}
+.ct-badge.hot { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); }
+
+/* ---------- Options ---------- */
+.options-row { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 11px; }
+.opt-group { display: flex; flex-direction: column; gap: 6px; }
+.opt-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.opt-row label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.opt-row .val { font: 700 13px var(--mono); color: var(--primary); min-width: 28px; text-align: center; }
+.opt-hint { font-size: 12.3px; color: var(--muted); line-height: 1.55; display: flex; gap: 8px; align-items: flex-start; }
+.opt-hint i { color: var(--primary); margin-top: 3px; font-size: 11px; }
+.field { display: flex; gap: 8px; align-items: stretch; }
+.field input[type="text"], .field input[type="password"], .field input[type="number"] { flex: 1; min-width: 0; }
+input[type="text"], input[type="password"], input[type="number"], textarea, select {
+  background: var(--input-bg); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text);
+  padding: 10px 12px; font: 14px var(--font); outline: none; width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.7; }
+input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.17); }
+input[type="range"] { flex: 1; accent-color: var(--primary); height: 26px; cursor: pointer; }
+select { cursor: pointer; appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+select option { background: var(--bg-2); color: var(--text); }
+.icon-mini {
+  width: 40px; min-width: 40px; height: auto; border-radius: 10px; border: 1.5px solid var(--border); cursor: pointer;
+  background: var(--surface-3); color: var(--muted); display: grid; place-items: center; transition: all 0.2s; font-size: 13px;
+}
+.icon-mini:hover { color: var(--primary); border-color: rgba(var(--primary-rgb), 0.45); background: rgba(var(--primary-rgb), 0.1); }
+
+/* strength meter */
+.strength { display: flex; align-items: center; gap: 9px; }
+.strength-bars { display: flex; gap: 4px; flex: 1; }
+.strength-bars span { height: 6px; flex: 1; border-radius: 99px; background: var(--surface-3); transition: background 0.3s; }
+.strength-bars span.on.s0, .strength-bars span.on.s1 { background: var(--danger); }
+.strength-bars span.on.s2 { background: var(--warn); }
+.strength-bars span.on.s3 { background: var(--primary); }
+.strength-bars span.on.s4 { background: var(--ok); }
+.strength-label { font-size: 11.5px; font-weight: 600; color: var(--muted); min-width: 74px; text-align: right; }
+
+/* ---------- IO ---------- */
+.io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.io-card { display: flex; flex-direction: column; }
+.field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+.field-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+.field-label i { color: var(--primary); font-size: 11px; }
+.count { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.io-card textarea { flex: 1; min-height: 190px; resize: vertical; line-height: 1.55; font-size: 14.5px; }
+.io-card textarea.mono { font-family: var(--mono); font-size: 13px; }
+#outputText { background: rgba(var(--primary-rgb), 0.055); border-color: rgba(var(--primary-rgb), 0.24); }
+#inputText.drag-over { border-color: var(--primary); background: rgba(var(--primary-rgb), 0.1); box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.18); }
+.tool-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.chip-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px; cursor: pointer;
+  background: var(--surface-3); border: 1px solid var(--border); color: var(--muted);
+  font: 600 12px var(--font); transition: all 0.2s;
+}
+.chip-btn i { font-size: 11px; }
+.chip-btn:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-1px); }
+.chip-btn.danger:hover { color: var(--danger); border-color: rgba(255, 107, 107, 0.45); }
+.chip-btn.primary { color: var(--primary); border-color: rgba(var(--primary-rgb), 0.3); background: rgba(var(--primary-rgb), 0.08); }
+.chip-btn.primary:hover { background: rgba(var(--primary-rgb), 0.16); color: var(--primary); }
+
+/* ---------- Action bar ---------- */
+.action-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: stretch; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer;
+  padding: 13px 18px; border-radius: 13px; border: 1.5px solid transparent; font: 700 14.5px var(--font);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s, filter 0.2s; position: relative; overflow: hidden;
+}
+.btn:active { transform: scale(0.985); }
+.btn:disabled { opacity: 0.55; cursor: progress; transform: none !important; }
+.btn-primary {
+  flex: 1.3; min-width: 190px; background: var(--primary); color: var(--primary-contrast);
+  box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.3);
+}
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.btn-secondary {
+  flex: 1; min-width: 170px; background: rgba(var(--primary-rgb), 0.11); color: var(--primary);
+  border-color: rgba(var(--primary-rgb), 0.35);
+}
+.btn-secondary:hover { background: rgba(var(--primary-rgb), 0.19); transform: translateY(-2px); }
+.btn-ghost { background: var(--surface-3); color: var(--text); border-color: var(--border); }
+.btn-ghost:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.btn-square { flex: 0 0 auto; min-width: 52px; padding: 13px 14px; }
+.btn-square:hover { color: var(--primary); border-color: rgba(var(--primary-rgb), 0.45); }
+.stats-line { min-height: 20px; margin-top: 9px; text-align: center; font-size: 12.3px; color: var(--muted); font-variant-numeric: tabular-nums; transition: color 0.2s; }
+.stats-line.ok { color: var(--primary); }
+.stats-line.err { color: var(--danger); }
+
+/* ---------- Vault ---------- */
+.vault-card { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.vault-info { flex: 1; min-width: 240px; }
+.vault-info h3 { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.vault-info h3 i { color: var(--primary); }
+.vault-info p { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.vault-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+/* ---------- History ---------- */
+.history-list { display: flex; flex-direction: column; gap: 7px; max-height: 250px; overflow-y: auto; padding-right: 4px; }
+.history-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 11px;
+  padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid transparent;
+  cursor: pointer; transition: border-color 0.2s, transform 0.2s, background 0.2s;
+}
+.history-item:hover { border-color: var(--border-strong); transform: translateX(2px); }
+.h-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: rgba(var(--primary-rgb), 0.13); color: var(--primary); font-size: 12px; }
+.h-ico.dec { background: rgba(124, 92, 255, 0.15); color: #a78bfa; }
+html[data-accent="violet"] .h-ico.dec { color: #67e8f9; background: rgba(34, 211, 238, 0.14); }
+.h-main { min-width: 0; }
+.h-text { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-meta { display: flex; align-items: center; gap: 7px; margin-top: 2px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.h-badge { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 1.5px 6px; border-radius: 6px; background: var(--surface-3); color: var(--muted); border: 1px solid var(--border); }
+.h-time { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.h-del { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; font-size: 12px; }
+.h-del:hover { color: var(--danger); background: rgba(255, 107, 107, 0.12); }
+.history-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 10px; }
+
+/* ---------- Playground ---------- */
+.play-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.editor-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; align-items: center; }
+.editor-toolbar select { width: auto; flex: 1; min-width: 140px; padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
+#ojanixCode { min-height: 330px; font: 13px/1.6 var(--mono); white-space: pre; overflow: auto; resize: vertical; tab-size: 2; margin-top: 8px; }
+.output-wrap { height: calc(100% - 34px); min-height: 300px; display: flex; }
+#outputFrame { width: 100%; flex: 1; min-height: 330px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.guide-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-size: 12.6px; color: var(--muted); line-height: 1.6; }
+.guide-item b { color: var(--text); font-weight: 700; }
+code {
+  font-family: var(--mono); font-size: 12px; padding: 1.5px 6px; border-radius: 6px;
+  background: rgba(var(--primary-rgb), 0.12); color: var(--primary); border: 1px solid rgba(var(--primary-rgb), 0.18);
+  word-break: break-word;
+}
+
+/* ---------- Share ---------- */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.two-col .card + .card { margin-top: 0; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.seg-btn {
+  flex: 1; padding: 9px 8px; border-radius: 9px; border: none; background: transparent; cursor: pointer;
+  color: var(--muted); font: 600 13px var(--font); transition: all 0.2s;
+}
+.seg-btn:hover:not(.active) { color: var(--text); background: var(--surface-3); }
+.seg-btn.active { color: var(--primary); background: rgba(var(--primary-rgb), 0.14); box-shadow: inset 0 0 0 1px rgba(var(--primary-rgb), 0.45); }
+.level-desc { font-size: 12.3px; color: var(--muted); margin: 8px 2px 12px; min-height: 18px; line-height: 1.5; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.stack > textarea { min-height: 110px; resize: vertical; font-size: 14px; line-height: 1.55; }
+.stack > textarea.mono { font-family: var(--mono); font-size: 12.5px; }
+.lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: block; margin-bottom: 5px; }
+.note-box { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted); line-height: 1.6; background: rgba(var(--primary-rgb), 0.06); border: 1px solid rgba(var(--primary-rgb), 0.2); border-radius: 13px; padding: 12px 14px; }
+.note-box i { color: var(--primary); margin-top: 3px; }
+.note-box b { color: var(--text); }
+
+/* ---------- Tools ---------- */
+.tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.tools-grid .card + .card { margin-top: 0; }
+.tools-grid .card.span-2 { grid-column: 1 / -1; }
+.hash-list { display: flex; flex-direction: column; margin-top: 10px; }
+.hash-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 34px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.hash-row:last-child { border-bottom: none; padding-bottom: 0; }
+.hash-name { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: var(--primary); }
+.hash-val { font: 12px/1.5 var(--mono); color: var(--text); word-break: break-all; }
+.hash-val.empty { color: var(--muted); }
+.copy-sq { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-3); color: var(--muted); cursor: pointer; transition: all 0.2s; font-size: 11.5px; }
+.copy-sq:hover { color: var(--primary); border-color: rgba(var(--primary-rgb), 0.45); }
+.codec-btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+#codecOutput { min-height: 110px; resize: vertical; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+.pw-row { display: flex; gap: 8px; }
+.pw-output { font: 700 15px var(--mono) !important; letter-spacing: 0.035em; color: var(--primary) !important; }
+.pw-controls { margin-top: 13px; display: flex; flex-direction: column; gap: 11px; }
+.pw-len { display: flex; align-items: center; gap: 12px; }
+.pw-len label { font-size: 12.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.pw-len .val { font: 700 13px var(--mono); color: var(--primary); min-width: 30px; text-align: right; }
+.pw-checks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.pw-checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; user-select: none; }
+.pw-checks input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+/* ---------- Toast & footer ---------- */
+.toast {
+  position: fixed; right: 22px; bottom: 22px; z-index: 100; display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 13px; max-width: min(440px, calc(100vw - 32px));
+  background: var(--toast-bg); color: #f1f5f9; font-size: 13.5px; font-weight: 500; line-height: 1.45;
+  border: 1px solid rgba(255, 255, 255, 0.1); border-left: 3px solid var(--primary);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  transform: translateY(120px); opacity: 0; pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.3s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast i { color: var(--primary); font-size: 14px; flex-shrink: 0; }
+.toast.err { border-left-color: var(--danger); }
+.toast.err i { color: var(--danger); }
+.footer { text-align: center; font-size: 12px; color: var(--muted); padding: 22px 8px 8px; line-height: 1.7; }
+.footer b { color: var(--primary); font-weight: 700; }
+
+/* ---------- Scrollbars ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .play-grid { grid-template-columns: 1fr; }
+  .guide-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .io-grid, .two-col, .tools-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  body { padding: 14px 12px 8px; }
+  .brand h1 { font-size: 22px; }
+  .tagline { display: none; }
+  .card { padding: 15px; border-radius: 15px; }
+  .tabs { gap: 4px; padding: 5px; }
+  .tab {
+    flex-direction: column; gap: 3px; padding: 8px 4px; font-size: 11.5px; line-height: 1.15;
+    min-width: 0; flex: 1 1 0; white-space: normal; text-align: center;
+  }
+  .tab i { font-size: 14px; }
+  .cipher-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cipher-tile { padding: 10px; }
+  .ct-desc { display: none; }
+  .io-card textarea { min-height: 140px; }
+  .btn { min-width: 0; padding: 12px 14px; font-size: 14px; }
+  .btn-square { flex: 1; }
+  .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  .vault-actions { width: 100%; }
+  .vault-actions .btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
+}
+</style>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-shield-halved"></i></div>
+      <div>
+        <h1>OJANix <span class="ver">v4.0</span></h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="swatches" id="accentSwatches" data-i18n-title="accentTitle">
+        <button class="swatch" data-accent="teal" aria-label="Teal"></button>
+        <button class="swatch" data-accent="violet" aria-label="Violet"></button>
+        <button class="swatch" data-accent="amber" aria-label="Amber"></button>
+        <button class="swatch" data-accent="rose" aria-label="Rose"></button>
+      </div>
+      <button class="icon-btn" id="langToggle" data-i18n-title="langTitle"><i class="fas fa-globe"></i><span id="langLabel">RU</span></button>
+      <button class="icon-btn" id="themeToggle" data-i18n-title="themeTitle"><i class="fas fa-moon" id="themeIcon"></i></button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-tab="lab"><i class="fas fa-lock"></i><span data-i18n="tab.lab"></span></button>
+    <button class="tab" data-tab="playground"><i class="fas fa-code"></i><span data-i18n="tab.play"></span></button>
+    <button class="tab" data-tab="share"><i class="fas fa-share-nodes"></i><span data-i18n="tab.share"></span></button>
+    <button class="tab" data-tab="tools"><i class="fas fa-toolbox"></i><span data-i18n="tab.tools"></span></button>
+  </nav>
+
+  <main>
+    <!-- ================= CIPHER LAB ================= -->
+    <section class="panel active" id="tab-lab">
+      <div class="card">
+        <div class="card-head">
+          <h2><i class="fas fa-layer-group"></i><span data-i18n="lab.deckTitle"></span></h2>
+          <label class="switch" data-i18n-title="lab.autoTitle">
+            <input type="checkbox" id="autoDetect" checked>
+            <span class="track"></span>
+            <span data-i18n="lab.auto"></span>
+          </label>
+        </div>
+        <div class="cipher-grid" id="cipherGrid"></div>
+        <div class="options-row">
+          <div class="opt-group" id="keyGroup" hidden>
+            <label class="field-label" for="cipherKey"><i class="fas fa-key"></i><span id="keyLabel"></span></label>
+            <div class="field">
+              <input type="text" id="cipherKey" autocomplete="off" spellcheck="false">
+              <button class="icon-mini" id="toggleKeyVis" data-i18n-title="opt.eyeTitle"><i class="fas fa-eye" id="keyEyeIcon"></i></button>
+              <button class="icon-mini" id="genKey" data-i18n-title="opt.genTitle"><i class="fas fa-dice"></i></button>
+            </div>
+            <div class="strength" id="strengthWrap" hidden>
+              <div class="strength-bars" id="strengthBars"><span></span><span></span><span></span><span></span></div>
+              <span class="strength-label" id="strengthLabel"></span>
+            </div>
+          </div>
+          <div class="opt-group" id="shiftGroup" hidden>
+            <div class="opt-row">
+              <label for="caesarRange" data-i18n="opt.shiftLabel"></label>
+              <input type="range" id="caesarRange" min="1" max="32" value="3">
+              <span class="val" id="caesarVal">3</span>
+            </div>
+          </div>
+          <div class="opt-hint"><i class="fas fa-circle-info"></i><span id="cipherHint"></span></div>
+        </div>
+      </div>
+
+      <div class="io-grid">
+        <div class="card io-card">
+          <div class="field-head">
+            <label class="field-label" for="inputText"><i class="fas fa-keyboard"></i><span data-i18n="lab.inputLabel"></span></label>
+            <span class="count" id="inputCount"></span>
+          </div>
+          <textarea id="inputText" spellcheck="false" data-i18n-ph="lab.inputPh"></textarea>
+          <div class="tool-row">
+            <button class="chip-btn" id="btnPaste"><i class="fas fa-paste"></i><span data-i18n="btn.paste"></span></button>
+            <button class="chip-btn" id="btnImport"><i class="fas fa-file-import"></i><span data-i18n="btn.import"></span></button>
+            <button class="chip-btn" id="btnSample"><i class="fas fa-wand-magic-sparkles"></i><span data-i18n="btn.sample"></span></button>
+            <button class="chip-btn danger" id="btnClear"><i class="fas fa-trash-can"></i><span data-i18n="btn.clear"></span></button>
+          </div>
+        </div>
+        <div class="card io-card">
+          <div class="field-head">
+            <label class="field-label" for="outputText"><i class="fas fa-bolt"></i><span data-i18n="lab.outputLabel"></span></label>
+            <span class="count" id="outputCount"></span>
+          </div>
+          <textarea id="outputText" class="mono" readonly spellcheck="false" data-i18n-ph="lab.outputPh"></textarea>
+          <div class="tool-row">
+            <button class="chip-btn primary" id="btnCopy"><i class="fas fa-copy"></i><span data-i18n="btn.copy"></span></button>
+            <button class="chip-btn" id="btnDownload"><i class="fas fa-file-arrow-down"></i><span data-i18n="btn.download"></span></button>
+            <button class="chip-btn" id="btnSwap" data-i18n-title="btn.swapTitle"><i class="fas fa-right-left"></i><span data-i18n="btn.swap"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="btnEncrypt"><i class="fas fa-lock"></i><span data-i18n="btn.encrypt"></span></button>
+        <button class="btn btn-secondary" id="btnDecrypt"><i class="fas fa-lock-open"></i><span data-i18n="btn.decrypt"></span></button>
+        <button class="btn btn-ghost btn-square" id="btnSwap2" data-i18n-title="btn.swapTitle"><i class="fas fa-right-left"></i></button>
+      </div>
+      <div class="stats-line" id="opStats"></div>
+
+      <div class="card vault-card">
+        <div class="vault-info">
+          <h3><i class="fas fa-vault"></i><span data-i18n="vault.title"></span></h3>
+          <p data-i18n="vault.desc"></p>
+        </div>
+        <div class="vault-actions">
+          <button class="btn btn-secondary" id="btnFileEncrypt"><i class="fas fa-file-shield"></i><span data-i18n="vault.encrypt"></span></button>
+          <button class="btn btn-ghost" id="btnFileDecrypt"><i class="fas fa-file-import"></i><span data-i18n="vault.decrypt"></span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2><i class="fas fa-clock-rotate-left"></i><span data-i18n="history.title"></span></h2>
+          <button class="chip-btn danger" id="btnClearHistory"><i class="fas fa-broom"></i><span data-i18n="history.clear"></span></button>
+          <span class="ct-badge" id="historyCount" style="position:static;margin-left:auto"></span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- ================= PLAYGROUND ================= -->
+    <section class="panel" id="tab-playground">
+      <div class="play-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-code"></i><span data-i18n="play.editorTitle"></span></h2>
+          </div>
+          <textarea id="ojanixCode" spellcheck="false" data-i18n-ph="play.editorPh"></textarea>
+          <div class="editor-toolbar">
+            <select id="exampleSelect" data-i18n-title="play.examples"></select>
+            <button class="chip-btn primary" id="btnRun"><i class="fas fa-play"></i><span data-i18n="play.run"></span></button>
+            <button class="chip-btn" id="btnCodeImport"><i class="fas fa-file-import"></i><span data-i18n="btn.import"></span></button>
+            <button class="chip-btn" id="btnCodeExport"><i class="fas fa-file-export"></i><span data-i18n="btn.export"></span></button>
+            <button class="chip-btn danger" id="btnCodeClear"><i class="fas fa-trash-can"></i><span data-i18n="btn.clear"></span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-display"></i><span data-i18n="play.outputTitle"></span></h2>
+            <button class="chip-btn" id="btnCopyHtml"><i class="fas fa-copy"></i><span data-i18n="play.copyHtml"></span></button>
+          </div>
+          <div class="output-wrap"><iframe id="outputFrame" sandbox="allow-scripts allow-modals" title="OJANix output"></iframe></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2><i class="fas fa-book-open"></i><span data-i18n="play.guideTitle"></span></h2>
+        </div>
+        <div class="guide-grid" id="guideGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= SHARE ================= -->
+    <section class="panel" id="tab-share">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-paper-plane"></i><span data-i18n="share.createTitle"></span></h2>
+          </div>
+          <div class="stack">
+            <div>
+              <span class="lbl" data-i18n="share.textLabel"></span>
+              <textarea id="shareCodeInput" spellcheck="false" data-i18n-ph="share.inputPh"></textarea>
+            </div>
+            <div>
+              <span class="lbl" data-i18n="share.level"></span>
+              <div class="seg" id="shareLevelSeg">
+                <button class="seg-btn active" data-share-difficulty="basic" data-i18n="share.basic"></button>
+                <button class="seg-btn" data-share-difficulty="advanced" data-i18n="share.advanced"></button>
+                <button class="seg-btn" data-share-difficulty="expert" data-i18n="share.expert"></button>
+              </div>
+              <div class="level-desc" id="shareLevelDesc"></div>
+            </div>
+            <div class="field">
+              <input type="text" id="shareKey" autocomplete="off" spellcheck="false" data-i18n-ph="share.keyPh">
+              <button class="icon-mini" id="genShareKey" data-i18n-title="opt.genTitle"><i class="fas fa-dice"></i></button>
+            </div>
+            <div class="editor-toolbar" style="margin-top:2px">
+              <button class="btn btn-primary" id="btnGenShare" style="flex:1;min-width:150px;padding:11px 14px;font-size:13.5px"><i class="fas fa-wand-magic-sparkles"></i><span data-i18n="share.gen"></span></button>
+              <button class="btn btn-secondary" id="btnGenLink" style="flex:1;min-width:150px;padding:11px 14px;font-size:13.5px"><i class="fas fa-link"></i><span data-i18n="share.genLink"></span></button>
+            </div>
+            <div>
+              <span class="lbl" data-i18n="share.outputLabel"></span>
+              <textarea id="shareCodeOutput" class="mono" readonly spellcheck="false" data-i18n-ph="share.outputPh"></textarea>
+            </div>
+            <div class="tool-row" style="margin-top:0">
+              <button class="chip-btn primary" id="btnCopyShare"><i class="fas fa-copy"></i><span data-i18n="share.copy"></span></button>
+              <button class="chip-btn" id="btnSaveShare"><i class="fas fa-file-arrow-down"></i><span data-i18n="share.save"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-envelope-open-text"></i><span data-i18n="share.decodeTitle"></span></h2>
+          </div>
+          <div class="stack">
+            <div>
+              <span class="lbl" data-i18n="share.decodeLabel"></span>
+              <textarea id="sharedCodeInput" class="mono" spellcheck="false" data-i18n-ph="share.decodePh"></textarea>
+            </div>
+            <div class="field">
+              <input type="text" id="decodeKey" autocomplete="off" spellcheck="false" data-i18n-ph="share.decodeKeyPh">
+            </div>
+            <button class="btn btn-primary" id="btnDecodeShare" style="padding:11px 14px;font-size:13.5px"><i class="fas fa-lock-open"></i><span data-i18n="share.decodeBtn"></span></button>
+            <div>
+              <span class="lbl" data-i18n="share.decodedLabel"></span>
+              <textarea id="decodedContent" readonly spellcheck="false" data-i18n-ph="share.decodedPh"></textarea>
+            </div>
+            <div class="tool-row" style="margin-top:0">
+              <button class="chip-btn primary" id="btnCopyDecoded"><i class="fas fa-copy"></i><span data-i18n="btn.copy"></span></button>
+              <button class="chip-btn" id="btnDecodedToLab"><i class="fas fa-flask"></i><span data-i18n="share.openInLab"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note-box" style="margin-top:16px"><i class="fas fa-shield-halved"></i><span data-i18n-html="share.note"></span></div>
+    </section>
+
+    <!-- ================= TOOLS ================= -->
+    <section class="panel" id="tab-tools">
+      <div class="tools-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-fingerprint"></i><span data-i18n="tools.hashTitle"></span></h2>
+          </div>
+          <p class="card-sub" data-i18n="tools.hashDesc"></p>
+          <textarea id="hashInput" spellcheck="false" data-i18n-ph="tools.hashPh" style="min-height:92px;resize:vertical"></textarea>
+          <div class="hash-list" id="hashList">
+            <div class="hash-row"><span class="hash-name">SHA-1</span><code class="hash-val empty" id="hash-SHA-1">—</code><button class="copy-sq" data-copy="hash-SHA-1" data-i18n-title="btn.copy"><i class="fas fa-copy"></i></button></div>
+            <div class="hash-row"><span class="hash-name">SHA-256</span><code class="hash-val empty" id="hash-SHA-256">—</code><button class="copy-sq" data-copy="hash-SHA-256" data-i18n-title="btn.copy"><i class="fas fa-copy"></i></button></div>
+            <div class="hash-row"><span class="hash-name">SHA-384</span><code class="hash-val empty" id="hash-SHA-384">—</code><button class="copy-sq" data-copy="hash-SHA-384" data-i18n-title="btn.copy"><i class="fas fa-copy"></i></button></div>
+            <div class="hash-row"><span class="hash-name">SHA-512</span><code class="hash-val empty" id="hash-SHA-512">—</code><button class="copy-sq" data-copy="hash-SHA-512" data-i18n-title="btn.copy"><i class="fas fa-copy"></i></button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fas fa-arrows-rotate"></i><span data-i18n="tools.codecTitle"></span></h2>
+          </div>
+          <p class="card-sub" data-i18n="tools.codecDesc"></p>
+          <textarea id="codecInput" spellcheck="false" data-i18n-ph="tools.codecPh" style="min-height:92px;resize:vertical"></textarea>
+          <div class="codec-btns">
+            <button class="chip-btn" data-codec="b64e" data-i18n="codec.b64e"></button>
+            <button class="chip-btn" data-codec="b64d" data-i18n="codec.b64d"></button>
+            <button class="chip-btn" data-codec="hexe" data-i18n="codec.hexe"></button>
+            <button class="chip-btn" data-codec="hexd" data-i18n="codec.hexd"></button>
+            <button class="chip-btn" data-codec="urle" data-i18n="codec.urle"></button>
+            <button class="chip-btn" data-codec="urld" data-i18n="codec.urld"></button>
+            <button class="chip-btn" data-codec="rot13" data-i18n="codec.rot13"></button>
+            <button class="chip-btn" data-codec="rev" data-i18n="codec.rev"></button>
+          </div>
+          <textarea id="codecOutput" readonly spellcheck="false" data-i18n-ph="tools.codecOutPh" style="margin-top:11px"></textarea>
+          <div class="tool-row">
+            <button class="chip-btn primary" id="btnCopyCodec"><i class="fas fa-copy"></i><span data-i18n="btn.copy"></span></button>
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head">
+            <h2><i class="fas fa-key"></i><span data-i18n="tools.pwTitle"></span></h2>
+          </div>
+          <div class="pw-row">
+            <input type="text" id="pwOutput" class="pw-output mono" readonly spellcheck="false">
+            <button class="icon-mini" id="btnPwGen" data-i18n-title="tools.pwGen"><i class="fas fa-rotate"></i></button>
+            <button class="icon-mini" id="btnPwCopy" data-i18n-title="btn.copy"><i class="fas fa-copy"></i></button>
+          </div>
+          <div class="pw-controls">
+            <div class="strength">
+              <div class="strength-bars" id="pwStrengthBars"><span></span><span></span><span></span><span></span></div>
+              <span class="strength-label" id="pwStrengthLabel"></span>
+            </div>
+            <div class="pw-len">
+              <label for="pwLength" data-i18n="tools.pwLength"></label>
+              <input type="range" id="pwLength" min="6" max="64" value="20">
+              <span class="val" id="pwLenVal">20</span>
+            </div>
+            <div class="pw-checks">
+              <label><input type="checkbox" id="pwUpper" checked> A–Z</label>
+              <label><input type="checkbox" id="pwLower" checked> a–z</label>
+              <label><input type="checkbox" id="pwDigits" checked> 0–9</label>
+              <label><input type="checkbox" id="pwSymbols" checked> !@#$…</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><span data-i18n-html="footer.text"></span></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><i class="fas fa-circle-check" id="toastIcon"></i><span id="toastText"></span></div>
+
+<input type="file" id="fileInput" hidden accept=".txt,.text,.md,.csv,.json,.log,.xml,.html,.htm,.css,.js,.ojs,text/*">
+<input type="file" id="codeFileInput" hidden accept=".ojx,.txt,.html,.htm">
+<input type="file" id="encFileInput" hidden>
+<input type="file" id="decFileInput" hidden accept=".ojx">
+<script>
+'use strict';
+/* =========================================================================
+   OJANix v4.0 — i18n dictionary
+   ========================================================================= */
+const I18N = {
+  en: {
+    tagline: 'Local encryption, encoding & playground toolkit',
+    langTitle: 'Switch language', themeTitle: 'Toggle light / dark theme', accentTitle: 'Accent color',
+    'tab.lab': 'Cipher Lab', 'tab.play': 'Playground', 'tab.share': 'Share', 'tab.tools': 'Tools',
+    'lab.deckTitle': 'Choose a cipher',
+    'lab.autoTitle': 'Recognizable formats (OJX4:…, OJANIX:…, OJANix tokens) are decoded automatically',
+    'lab.auto': 'Auto-detect on decode',
+    'opt.eyeTitle': 'Show / hide key', 'opt.genTitle': 'Generate random key', 'opt.shiftLabel': 'Shift',
+    'cipher.ojx-basic': 'OJANix Basic', 'cipher.ojx-basic.desc': 'Letters → [XX] hex tokens',
+    'cipher.ojx-advanced': 'OJANix Advanced', 'cipher.ojx-advanced.desc': 'Tokens + reverse + Base64',
+    'cipher.ojx-expert': 'OJANix Expert', 'cipher.ojx-expert.desc': 'Tokens + XOR + Base64',
+    'cipher.aes': 'AES-256-GCM', 'cipher.aes.desc': 'Real encryption with a password',
+    'cipher.xor': 'XOR Cipher', 'cipher.xor.desc': 'Byte XOR with a custom key',
+    'cipher.caesar': 'Caesar', 'cipher.caesar.desc': 'Letter shift (RU + EN)',
+    'cipher.atbash': 'Atbash', 'cipher.atbash.desc': 'Mirrored alphabet',
+    'cipher.vigenere': 'Vigenère', 'cipher.vigenere.desc': 'Keyword shift (RU + EN)',
+    'cipher.b64': 'Base64', 'cipher.b64.desc': 'Classic text encoding',
+    'cipher.hex': 'Hex', 'cipher.hex.desc': 'Bytes as hexadecimal',
+    'cipher.bin': 'Binary', 'cipher.bin.desc': 'Bytes as 0s and 1s',
+    'badge.key': 'key', 'badge.pw': 'password', 'badge.shift': 'shift',
+    'key.expert': 'Key (optional)', 'key.expertPh': 'Default: OJANIX',
+    'key.vigenere': 'Keyword (letters only)', 'key.vigenerePh': 'For example: OJANIX',
+    'key.xor': 'Key (any characters)', 'key.xorPh': 'For example: secret-42',
+    'key.aes': 'Password', 'key.aesPh': 'Strong passphrase',
+    'hint.ojx-basic': 'No key needed. Digits, punctuation and emoji pass through unchanged.',
+    'hint.ojx-advanced': 'No key needed: OJANix tokens are reversed and wrapped in Base64.',
+    'hint.ojx-expert': 'XOR over OJANix tokens, then Base64. Leave the key empty to use the legacy default key OJANIX.',
+    'hint.aes': 'PBKDF2-SHA256 (150 000 iterations) + AES-256-GCM with a random salt and IV. The password is never stored in the code.',
+    'hint.xor': 'The key is embedded in the code — great for puzzles, not for secrets. Use AES for real protection.',
+    'hint.caesar': 'Shifts Russian and English letters; digits and punctuation stay untouched.',
+    'hint.atbash': 'Mirrors every letter: А↔Я, A↔Z. No key needed.',
+    'hint.vigenere': 'A repeating keyword shifts the letters. The key is embedded in the code, so this is obfuscation rather than strong encryption.',
+    'hint.b64': 'Standard UTF-8-safe Base64. This is encoding, not encryption — anyone can decode it.',
+    'hint.hex': 'Every UTF-8 byte written as two hexadecimal digits.',
+    'hint.bin': 'Every UTF-8 byte written as 8 bits.',
+    'lab.inputLabel': 'Input',
+    'lab.inputPh': 'Type or paste text here, or drop a text file… (Ctrl+Enter — encrypt, Ctrl+Shift+Enter — decrypt)',
+    'lab.outputLabel': 'Result', 'lab.outputPh': 'The result will appear here…',
+    'btn.paste': 'Paste', 'btn.import': 'Import', 'btn.sample': 'Sample', 'btn.clear': 'Clear', 'btn.copy': 'Copy',
+    'btn.download': 'Download', 'btn.swap': 'To input', 'btn.swapTitle': 'Move result to input',
+    'btn.encrypt': 'Encrypt / Encode', 'btn.decrypt': 'Decrypt / Decode', 'btn.export': 'Export',
+    'count.fmt': '{n} chars · {b} B',
+    'stats.fmt': '{cipher} · {ms} ms · {inB} B → {outB} B', 'stats.autoPrefix': 'auto: {cipher}',
+    'vault.title': 'File Vault — AES-256-GCM',
+    'vault.desc': 'Encrypt any file into a password-protected .ojx container, or decrypt it back. Files are processed locally and never leave your device. The password is taken from the key field above.',
+    'vault.encrypt': 'Encrypt file', 'vault.decrypt': 'Decrypt .ojx',
+    'vault.encrypted': 'File encrypted: {name} ({size} B)', 'vault.decrypted': 'File decrypted: {name} ({size} B)',
+    'history.title': 'History', 'history.clear': 'Clear history',
+    'history.empty': 'Nothing here yet — encrypt or decrypt something!',
+    'mode.enc': 'encrypted', 'mode.dec': 'decrypted',
+    'toast.emptyInput': 'Enter some text first!', 'toast.emptyOutput': 'Nothing to copy yet',
+    'toast.encoded': 'Encrypted with {cipher} in {ms} ms', 'toast.decoded': 'Decrypted with {cipher}',
+    'toast.copied': 'Copied to clipboard', 'toast.copyFail': 'Could not copy to clipboard',
+    'toast.cleared': 'Cleared', 'toast.sample': 'Sample text inserted',
+    'toast.pasted': 'Pasted from clipboard', 'toast.pasteFail': 'Clipboard is empty or access is denied',
+    'toast.imported': 'File loaded: {name}', 'toast.codeImported': 'Code loaded: {name}', 'toast.saved': 'File saved',
+    'toast.lang': 'Language switched', 'toast.keyGenerated': 'Random key generated',
+    'toast.historyLoaded': 'Loaded from history', 'toast.historyRemoved': 'Entry removed', 'toast.historyCleared': 'History cleared',
+    'toast.autoDecoded': 'Format recognized: {cipher}', 'toast.shareGenerated': 'Share code generated',
+    'toast.linkCopied': 'Share link copied (the text is Base64-encoded in the URL)',
+    'toast.shareDecoded': 'Decoded: {cipher}', 'toast.shareLinkLoaded': 'Share link opened — content decoded',
+    'toast.usingLegacyFallback': 'Decoded as plain Base64', 'toast.readFail': 'Could not read the file',
+    'err.needKey': 'This cipher needs a key — enter it in the key field.',
+    'err.needPassword': 'Enter the password / passphrase in the key field.',
+    'err.badKey': 'Decryption failed — wrong key or corrupted data.',
+    'err.badVigenereKey': 'The Vigenère key must contain at least one Russian or English letter.',
+    'err.badBase64': 'Invalid Base64 data.', 'err.badHex': 'Invalid Hex data — use an even number of 0-9 / A-F digits.',
+    'err.badBin': 'Invalid binary data — only 0 and 1, with a length that is a multiple of 8.',
+    'err.badEnvelope': 'Unsupported or corrupted OJX4 code.', 'err.aesEnvelope': 'AES needs an OJX4:AES:… code.',
+    'err.noCrypto': 'Web Crypto API is not available here. Open the file in a modern browser.',
+    'err.autoFail': 'Could not recognize the format. Pick a cipher manually or check the text.',
+    'err.fileMagic': 'This is not an OJANIX .ojx file.', 'err.filePw': 'Enter the file password in the AES password field first.',
+    'err.fileTooBig': 'File is too large for browser encryption (max 64 MB).',
+    'err.badUrl': 'Invalid URL-encoded text.', 'err.unknownAlg': 'Unknown algorithm.',
+    'pw.0': '—', 'pw.1': 'Weak', 'pw.2': 'Fair', 'pw.3': 'Good', 'pw.4': 'Strong',
+    'play.editorTitle': 'OJANix Program', 'play.editorPh': 'Write OJANix code here… (Ctrl+Enter to run)',
+    'play.examples': 'Load an example', 'play.run': 'Run', 'play.outputTitle': 'Live preview',
+    'play.copyHtml': 'Copy HTML', 'play.guideTitle': 'Quick guide',
+    'play.ex1': 'Hello, OJANix!', 'play.ex2': 'Styled card', 'play.ex3': 'Variables & math',
+    'play.ex4': 'Full HTML page', 'play.ex5': 'Alerts & random',
+    'play.empty': 'Write some code first!', 'play.ran': 'Code executed', 'play.cleared': 'Editor cleared',
+    'play.copiedHtml': 'Rendered HTML copied', 'play.imported': 'Code file loaded', 'play.exported': 'Code saved as .ojx',
+    'guide.1': '<b>Raw HTML</b> works as-is: <code>&lt;h1&gt;Hello&lt;/h1&gt;</code>',
+    'guide.2': '<b>Expression:</b> <code>{= 2 + 2 =}</code> → 4. Variables and <code>Math.*</code> are available.',
+    'guide.3': '<b>Variable:</b> <code>{!set name = OJANix!}</code>, then output it with <code>{= name =}</code>.',
+    'guide.4': '<b>Print text:</b> <code>{!print Hello, world!}</code>',
+    'guide.5': '<b>Alert box:</b> <code>{!alert Hello!}</code> shows a popup after rendering.',
+    'guide.6': '<b>Text tricks:</b> <code>{!upper text!}</code>, <code>{!lower text!}</code>, <code>{!reverse text!}</code>, <code>{!len text!}</code>',
+    'guide.7': '<b>Repeat:</b> <code>{!repeat 5 ★ !}</code> prints the text 5 times.',
+    'guide.8': '<b>Styling:</b> <code>{!color #ff6b6b text!}</code>, <code>{!bg #fff3b0 text!}</code>, <code>{!size 24 text!}</code>',
+    'guide.9': '<b>Math:</b> <code>{!math Math.sqrt(144)!}</code> → 12',
+    'guide.10': '<b>Random & time:</b> <code>{!random 1 100!}</code>, <code>{!date!}</code>, <code>{!time!}</code>',
+    'guide.11': '<b>Nesting:</b> blocks can be nested: <code>{!repeat 3 {= 10 + 5 =} !}</code>',
+    'guide.12': '<b>Full page:</b> if the code contains <code>&lt;html&gt;</code>, it is rendered as a complete document.',
+    'share.createTitle': 'Create a share code', 'share.textLabel': 'Text or code to share',
+    'share.inputPh': 'Type the text or code you want to share…', 'share.level': 'Protection level',
+    'share.basic': 'Basic', 'share.advanced': 'Advanced', 'share.expert': 'Expert',
+    'share.levelDesc.basic': 'Base64 only — easy to share, anyone can read it.',
+    'share.levelDesc.advanced': 'Reversed text + Base64 — slightly harder to read, still not encryption.',
+    'share.levelDesc.expert': 'XOR with your key, encoded as Base64. The key is embedded — use AES for real secrets.',
+    'share.keyPh': 'Key for Expert (optional, default OJANIX)', 'share.gen': 'Generate code', 'share.genLink': 'Create share link',
+    'share.outputLabel': 'Share code', 'share.outputPh': 'Your share code will appear here…',
+    'share.copy': 'Copy code', 'share.save': 'Save .ojs',
+    'share.decodeTitle': 'Decode a share code', 'share.decodeLabel': 'Paste a share code or link',
+    'share.decodePh': 'Paste OJANIX:…, OJX4:… or a share link here…', 'share.decodeKeyPh': 'Key / password if required',
+    'share.decodeBtn': 'Decode', 'share.decodedLabel': 'Decoded content', 'share.decodedPh': 'Decoded content will appear here…',
+    'share.openInLab': 'Open in Lab', 'share.openedInLab': 'Moved to Cipher Lab',
+    'share.note': '<b>Compatibility:</b> old OJANIX:… codes are supported, as well as all OJX4:… codes. Expert embeds its key inside the code, so for real secrets use <b>Cipher Lab → AES-256-GCM</b>.',
+    'share.enterText': 'Enter text to share first!', 'share.enterCode': 'Paste a share code or link first!',
+    'tools.hashTitle': 'Hash functions',
+    'tools.hashDesc': 'SHA-1, SHA-256, SHA-384 and SHA-512 of the text. Hashes are one-way — they cannot be reversed.',
+    'tools.hashPh': 'Enter text to hash…',
+    'tools.codecTitle': 'Encoders & transforms', 'tools.codecDesc': 'Quick one-click conversions of the text above the buttons.',
+    'tools.codecPh': 'Enter text…', 'tools.codecOutPh': 'Result…',
+    'codec.b64e': 'To Base64', 'codec.b64d': 'From Base64', 'codec.hexe': 'To Hex', 'codec.hexd': 'From Hex',
+    'codec.urle': 'URL encode', 'codec.urld': 'URL decode', 'codec.rot13': 'ROT13', 'codec.rev': 'Reverse',
+    'tools.pwTitle': 'Password generator', 'tools.pwGen': 'Generate new password', 'tools.pwLength': 'Length',
+    'tools.pwEmpty': 'Select at least one character set',
+    'footer.text': '<b>OJANix v4.0</b> · All encryption runs locally in your browser · nothing is uploaded anywhere'
+  },
+  ru: {
+    tagline: 'Локальный шифратор, кодировщик и песочница',
+    langTitle: 'Сменить язык', themeTitle: 'Переключить светлую / тёмную тему', accentTitle: 'Цвет акцента',
+    'tab.lab': 'Шифратор', 'tab.play': 'Песочница', 'tab.share': 'Поделиться', 'tab.tools': 'Инструменты',
+    'lab.deckTitle': 'Выберите шифр',
+    'lab.autoTitle': 'Распознаваемые форматы (OJX4:…, OJANIX:…, токены OJANix) расшифровываются автоматически',
+    'lab.auto': 'Автоопределение при расшифровке',
+    'opt.eyeTitle': 'Показать / скрыть ключ', 'opt.genTitle': 'Сгенерировать случайный ключ', 'opt.shiftLabel': 'Сдвиг',
+    'cipher.ojx-basic': 'OJANix Basic', 'cipher.ojx-basic.desc': 'Буквы → hex-токены [XX]',
+    'cipher.ojx-advanced': 'OJANix Advanced', 'cipher.ojx-advanced.desc': 'Токены + реверс + Base64',
+    'cipher.ojx-expert': 'OJANix Expert', 'cipher.ojx-expert.desc': 'Токены + XOR + Base64',
+    'cipher.aes': 'AES-256-GCM', 'cipher.aes.desc': 'Настоящее шифрование паролем',
+    'cipher.xor': 'XOR Cipher', 'cipher.xor.desc': 'Побайтовый XOR со своим ключом',
+    'cipher.caesar': 'Цезарь', 'cipher.caesar.desc': 'Сдвиг букв (RU + EN)',
+    'cipher.atbash': 'Атбаш', 'cipher.atbash.desc': 'Зеркальный алфавит',
+    'cipher.vigenere': 'Виженер', 'cipher.vigenere.desc': 'Сдвиг по ключевому слову (RU + EN)',
+    'cipher.b64': 'Base64', 'cipher.b64.desc': 'Классическое кодирование текста',
+    'cipher.hex': 'Hex', 'cipher.hex.desc': 'Байты в шестнадцатеричном виде',
+    'cipher.bin': 'Бинарный код', 'cipher.bin.desc': 'Байты в виде нулей и единиц',
+    'badge.key': 'ключ', 'badge.pw': 'пароль', 'badge.shift': 'сдвиг',
+    'key.expert': 'Ключ (необязательно)', 'key.expertPh': 'По умолчанию: OJANIX',
+    'key.vigenere': 'Ключевое слово (только буквы)', 'key.vigenerePh': 'Например: OJANIX',
+    'key.xor': 'Ключ (любые символы)', 'key.xorPh': 'Например: secret-42',
+    'key.aes': 'Пароль', 'key.aesPh': 'Надёжная парольная фраза',
+    'hint.ojx-basic': 'Ключ не нужен. Цифры, пунктуация и эмодзи остаются без изменений.',
+    'hint.ojx-advanced': 'Ключ не нужен: токены OJANix переворачиваются и оборачиваются в Base64.',
+    'hint.ojx-expert': 'XOR поверх токенов OJANix, затем Base64. Оставьте ключ пустым, чтобы использовать старый ключ по умолчанию OJANIX.',
+    'hint.aes': 'PBKDF2-SHA256 (150 000 итераций) + AES-256-GCM со случайными солью и IV. Пароль никогда не хранится в коде.',
+    'hint.xor': 'Ключ встраивается в код — подходит для головоломок, но не для секретов. Для настоящей защиты используйте AES.',
+    'hint.caesar': 'Сдвигает русские и английские буквы; цифры и пунктуация не меняются.',
+    'hint.atbash': 'Отражает каждую букву: А↔Я, A↔Z. Ключ не нужен.',
+    'hint.vigenere': 'Повторяющееся ключевое слово сдвигает буквы. Ключ встраивается в код, поэтому это запутывание, а не стойкое шифрование.',
+    'hint.b64': 'Стандартный Base64 с поддержкой UTF-8. Это кодирование, а не шифрование — раскодировать может любой.',
+    'hint.hex': 'Каждый байт UTF-8 записывается двумя hex-цифрами.',
+    'hint.bin': 'Каждый байт UTF-8 записывается 8 битами.',
+    'lab.inputLabel': 'Исходный текст',
+    'lab.inputPh': 'Введите или вставьте текст, либо перетащите текстовый файл… (Ctrl+Enter — зашифровать, Ctrl+Shift+Enter — расшифровать)',
+    'lab.outputLabel': 'Результат', 'lab.outputPh': 'Здесь появится результат…',
+    'btn.paste': 'Вставить', 'btn.import': 'Импорт', 'btn.sample': 'Пример', 'btn.clear': 'Очистить', 'btn.copy': 'Копировать',
+    'btn.download': 'Скачать', 'btn.swap': 'В поле ввода', 'btn.swapTitle': 'Перенести результат в поле ввода',
+    'btn.encrypt': 'Зашифровать', 'btn.decrypt': 'Расшифровать', 'btn.export': 'Экспорт',
+    'count.fmt': '{n} симв. · {b} Б',
+    'stats.fmt': '{cipher} · {ms} мс · {inB} Б → {outB} Б', 'stats.autoPrefix': 'авто: {cipher}',
+    'vault.title': 'Файловый сейф — AES-256-GCM',
+    'vault.desc': 'Зашифруйте любой файл в контейнер .ojx, защищённый паролем, или расшифруйте обратно. Файлы обрабатываются локально и не покидают устройство. Пароль берётся из поля ключа выше.',
+    'vault.encrypt': 'Зашифровать файл', 'vault.decrypt': 'Расшифровать .ojx',
+    'vault.encrypted': 'Файл зашифрован: {name} ({size} Б)', 'vault.decrypted': 'Файл расшифрован: {name} ({size} Б)',
+    'history.title': 'История', 'history.clear': 'Очистить историю',
+    'history.empty': 'Пока пусто — что-нибудь зашифруйте или расшифруйте!',
+    'mode.enc': 'шифрование', 'mode.dec': 'расшифровка',
+    'toast.emptyInput': 'Сначала введите текст!', 'toast.emptyOutput': 'Пока нечего копировать',
+    'toast.encoded': 'Зашифровано: {cipher} за {ms} мс', 'toast.decoded': 'Расшифровано: {cipher}',
+    'toast.copied': 'Скопировано в буфер обмена', 'toast.copyFail': 'Не удалось скопировать в буфер обмена',
+    'toast.cleared': 'Очищено', 'toast.sample': 'Пример текста вставлен',
+    'toast.pasted': 'Вставлено из буфера обмена', 'toast.pasteFail': 'Буфер обмена пуст или доступ запрещён',
+    'toast.imported': 'Файл загружен: {name}', 'toast.codeImported': 'Код загружен: {name}', 'toast.saved': 'Файл сохранён',
+    'toast.lang': 'Язык изменён', 'toast.keyGenerated': 'Случайный ключ сгенерирован',
+    'toast.historyLoaded': 'Загружено из истории', 'toast.historyRemoved': 'Запись удалена', 'toast.historyCleared': 'История очищена',
+    'toast.autoDecoded': 'Формат распознан: {cipher}', 'toast.shareGenerated': 'Код для отправки создан',
+    'toast.linkCopied': 'Ссылка скопирована (текст закодирован в Base64 внутри URL)',
+    'toast.shareDecoded': 'Расшифровано: {cipher}', 'toast.shareLinkLoaded': 'Ссылка открыта — содержимое расшифровано',
+    'toast.usingLegacyFallback': 'Раскодировано как обычный Base64', 'toast.readFail': 'Не удалось прочитать файл',
+    'err.needKey': 'Этому шифру нужен ключ — введите его в поле ключа.',
+    'err.needPassword': 'Введите пароль в поле ключа.',
+    'err.badKey': 'Не удалось расшифровать — неверный ключ или повреждённые данные.',
+    'err.badVigenereKey': 'Ключ Виженера должен содержать хотя бы одну русскую или английскую букву.',
+    'err.badBase64': 'Некорректные данные Base64.', 'err.badHex': 'Некорректные данные Hex — нужно чётное число цифр 0-9 / A-F.',
+    'err.badBin': 'Некорректные двоичные данные — только 0 и 1, длина должна быть кратна 8.',
+    'err.badEnvelope': 'Неподдерживаемый или повреждённый код OJX4.', 'err.aesEnvelope': 'Для AES нужен код вида OJX4:AES:…',
+    'err.noCrypto': 'Web Crypto API здесь недоступен. Откройте файл в современном браузере.',
+    'err.autoFail': 'Не удалось распознать формат. Выберите шифр вручную или проверьте текст.',
+    'err.fileMagic': 'Это не файл OJANIX .ojx.', 'err.filePw': 'Сначала введите пароль для файла в поле «Пароль» (AES).',
+    'err.fileTooBig': 'Файл слишком велик для шифрования в браузере (максимум 64 МБ).',
+    'err.badUrl': 'Некорректный URL-кодированный текст.', 'err.unknownAlg': 'Неизвестный алгоритм.',
+    'pw.0': '—', 'pw.1': 'Слабый', 'pw.2': 'Средний', 'pw.3': 'Хороший', 'pw.4': 'Надёжный',
+    'play.editorTitle': 'Программа OJANix', 'play.editorPh': 'Напишите код OJANix здесь… (Ctrl+Enter — запустить)',
+    'play.examples': 'Загрузить пример', 'play.run': 'Запустить', 'play.outputTitle': 'Результат',
+    'play.copyHtml': 'Копировать HTML', 'play.guideTitle': 'Краткая справка',
+    'play.ex1': 'Привет, OJANix!', 'play.ex2': 'Красивая карточка', 'play.ex3': 'Переменные и математика',
+    'play.ex4': 'Полноценная HTML-страница', 'play.ex5': 'Окошки и случайности',
+    'play.empty': 'Сначала напишите код!', 'play.ran': 'Код выполнен', 'play.cleared': 'Редактор очищен',
+    'play.copiedHtml': 'HTML-код скопирован', 'play.imported': 'Файл кода загружен', 'play.exported': 'Код сохранён как .ojx',
+    'guide.1': '<b>Обычный HTML</b> работает как есть: <code>&lt;h1&gt;Привет&lt;/h1&gt;</code>',
+    'guide.2': '<b>Выражение:</b> <code>{= 2 + 2 =}</code> → 4. Доступны переменные и <code>Math.*</code>.',
+    'guide.3': '<b>Переменная:</b> <code>{!set name = OJANix!}</code>, затем вывод: <code>{= name =}</code>.',
+    'guide.4': '<b>Печать текста:</b> <code>{!print Привет, мир!}</code>',
+    'guide.5': '<b>Окошко alert:</b> <code>{!alert Привет!}</code> покажет попап после отрисовки.',
+    'guide.6': '<b>Текстовые приёмы:</b> <code>{!upper text!}</code>, <code>{!lower text!}</code>, <code>{!reverse text!}</code>, <code>{!len text!}</code>',
+    'guide.7': '<b>Повтор:</b> <code>{!repeat 5 ★ !}</code> напечатает текст 5 раз.',
+    'guide.8': '<b>Стили:</b> <code>{!color #ff6b6b text!}</code>, <code>{!bg #fff3b0 text!}</code>, <code>{!size 24 text!}</code>',
+    'guide.9': '<b>Математика:</b> <code>{!math Math.sqrt(144)!}</code> → 12',
+    'guide.10': '<b>Случайности и время:</b> <code>{!random 1 100!}</code>, <code>{!date!}</code>, <code>{!time!}</code>',
+    'guide.11': '<b>Вложенность:</b> блоки можно вкладывать: <code>{!repeat 3 {= 10 + 5 =} !}</code>',
+    'guide.12': '<b>Целая страница:</b> если в коде есть <code>&lt;html&gt;</code>, он отрисуется как полноценный документ.',
+    'share.createTitle': 'Создать код для отправки', 'share.textLabel': 'Текст или код для отправки',
+    'share.inputPh': 'Введите текст или код, которым хотите поделиться…', 'share.level': 'Уровень защиты',
+    'share.basic': 'Basic', 'share.advanced': 'Advanced', 'share.expert': 'Expert',
+    'share.levelDesc.basic': 'Только Base64 — удобно делиться, но прочитать может любой.',
+    'share.levelDesc.advanced': 'Перевёрнутый текст + Base64 — чуть сложнее прочитать, но это не шифрование.',
+    'share.levelDesc.expert': 'XOR с вашим ключом и Base64. Ключ встроен в код — для настоящих секретов используйте AES.',
+    'share.keyPh': 'Ключ для Expert (необязательно, по умолчанию OJANIX)', 'share.gen': 'Создать код', 'share.genLink': 'Создать ссылку',
+    'share.outputLabel': 'Код для отправки', 'share.outputPh': 'Здесь появится код для отправки…',
+    'share.copy': 'Копировать код', 'share.save': 'Сохранить .ojs',
+    'share.decodeTitle': 'Расшифровать код', 'share.decodeLabel': 'Вставьте код или ссылку',
+    'share.decodePh': 'Вставьте сюда OJANIX:…, OJX4:… или ссылку…', 'share.decodeKeyPh': 'Ключ / пароль, если нужен',
+    'share.decodeBtn': 'Расшифровать', 'share.decodedLabel': 'Расшифрованный текст', 'share.decodedPh': 'Здесь появится расшифрованный текст…',
+    'share.openInLab': 'Открыть в шифраторе', 'share.openedInLab': 'Перенесено в шифратор',
+    'share.note': '<b>Совместимость:</b> поддерживаются старые коды OJANIX:… и все коды OJX4:…. Expert встраивает ключ прямо в код, поэтому для настоящих секретов используйте <b>Шифратор → AES-256-GCM</b>.',
+    'share.enterText': 'Сначала введите текст для отправки!', 'share.enterCode': 'Сначала вставьте код или ссылку!',
+    'tools.hashTitle': 'Хеш-функции',
+    'tools.hashDesc': 'SHA-1, SHA-256, SHA-384 и SHA-512 от текста. Хеши необратимы — восстановить текст из них нельзя.',
+    'tools.hashPh': 'Введите текст для хеширования…',
+    'tools.codecTitle': 'Кодировщики и преобразования', 'tools.codecDesc': 'Быстрые преобразования текста из поля выше по одному клику.',
+    'tools.codecPh': 'Введите текст…', 'tools.codecOutPh': 'Результат…',
+    'codec.b64e': 'В Base64', 'codec.b64d': 'Из Base64', 'codec.hexe': 'В Hex', 'codec.hexd': 'Из Hex',
+    'codec.urle': 'URL-код', 'codec.urld': 'URL-декод', 'codec.rot13': 'ROT13', 'codec.rev': 'Реверс',
+    'tools.pwTitle': 'Генератор паролей', 'tools.pwGen': 'Сгенерировать новый пароль', 'tools.pwLength': 'Длина',
+    'tools.pwEmpty': 'Выберите хотя бы один набор символов',
+    'footer.text': '<b>OJANix v4.0</b> · Всё шифрование работает локально в вашем браузере · ничего никуда не отправляется'
+  }
+};
+
+/* =========================================================================
+   OJANix v4.0 — core part 1: helpers, OJANix legacy, classical ciphers, encodings, AES
+   ========================================================================= */
+const $ = (id) => document.getElementById(id);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const te = new TextEncoder();
+const tdStrict = new TextDecoder('utf-8', { fatal: true });
+const tdLoose = new TextDecoder('utf-8');
+
+const store = {
+  get(k, fb) { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+const state = {
+  lang: store.get('ojx4_lang', (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
+  theme: document.documentElement.dataset.theme || 'dark',
+  accent: document.documentElement.dataset.accent || 'teal',
+  cipher: store.get('ojx4_cipher', 'ojx-basic'),
+  shareLevel: 'basic',
+  tab: 'lab',
+  history: []
+};
+if (!I18N[state.lang]) state.lang = 'en';
+if (!I18N[state.lang].hasOwnProperty('tagline')) state.lang = 'en';
+try { state.history = JSON.parse(store.get('ojx4_history', '[]')) || []; } catch (e) { state.history = []; }
+if (!Array.isArray(state.history)) state.history = [];
+
+function t(key, vars) {
+  let s = I18N[state.lang] && I18N[state.lang][key];
+  if (s === undefined) s = I18N.en[key];
+  if (s === undefined) return key;
+  if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+  return s;
+}
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function escAttr(s) { return String(s).replace(/[^\w#%.,()\-]/g, ''); }
+function utf8(str) { return te.encode(str); }
+function decodeUtf8Strict(bytes, errKey = 'err.badKey') {
+  try { return tdStrict.decode(bytes); } catch (e) { throw new Error(t(errKey)); }
+}
+function bytesToB64(bytes) {
+  let bin = ''; const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function b64ToBytes(b64) {
+  const clean = String(b64).replace(/\s+/g, '');
+  if (clean.length % 4 === 1 || /[^A-Za-z0-9+/=]/.test(clean)) throw new Error(t('err.badBase64'));
+  let s;
+  try { s = atob(clean); } catch (e) { throw new Error(t('err.badBase64')); }
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+function b64UrlEncode(str) { return bytesToB64(utf8(str)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64UrlDecode(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return b64ToBytes(s);
+}
+function bytesToHex(bytes) { let out = ''; for (const b of bytes) out += b.toString(16).padStart(2, '0'); return out; }
+function hexToBytes(hex) {
+  const clean = String(hex).replace(/\s+/g, '');
+  if (!clean || clean.length % 2 || /[^0-9a-fA-F]/.test(clean)) throw new Error(t('err.badHex'));
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+  return out;
+}
+function bytesToBin(bytes) { let out = ''; for (const b of bytes) out += b.toString(2).padStart(8, '0'); return out; }
+function binToBytes(bits) {
+  const clean = String(bits).replace(/\s+/g, '');
+  if (!clean || clean.length % 8 || /[^01]/.test(clean)) throw new Error(t('err.badBin'));
+  const out = new Uint8Array(clean.length / 8);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 8, 8), 2);
+  return out;
+}
+function randomBytes(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+function randInt(max) {
+  const limit = Math.floor(0xFFFFFFFF / max) * max;
+  const buf = new Uint32Array(1);
+  let v;
+  do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+  return v % max;
+}
+
+/* ---------- Legacy OJANix bijective token system (100% compatible with v3) ---------- */
+const CHAR_LIST = [
+  'А','Б','В','Г','Д','Е','Ё','Ж','З','И','Й','К','Л','М','Н','О',
+  'П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ъ','Ы','Ь','Э','Ю','Я',
+  'а','б','в','г','д','е','ё','ж','з','и','й','к','л','м','н','о',
+  'п','р','с','т','у','ф','х','ц','ч','ш','щ','ъ','ы','ь','э','ю','я',
+  'A','B','C','D','E','F','G','H','I','J','K','L','M',
+  'N','O','P','Q','R','S','T','U','V','W','X','Y','Z',
+  'a','b','c','d','e','f','g','h','i','j','k','l','m',
+  'n','o','p','q','r','s','t','u','v','w','x','y','z'
+];
+const encodeMap = Object.create(null);
+const decodeMap = Object.create(null);
+CHAR_LIST.forEach((ch, i) => {
+  const token = '[' + i.toString(16).toUpperCase().padStart(2, '0') + ']';
+  encodeMap[ch] = token;
+  decodeMap[token] = ch;
+});
+const TOKEN_TEST = /\[[0-9A-Fa-f]{2}\]/;
+
+function basicEncode(text) {
+  let result = '';
+  for (const ch of text) result += encodeMap[ch] !== undefined ? encodeMap[ch] : ch;
+  return result;
+}
+function basicDecode(encoded) {
+  return String(encoded).replace(/\[[0-9A-Fa-f]{2}\]/g, (tok) => {
+    const up = tok.toUpperCase();
+    return decodeMap[up] !== undefined ? decodeMap[up] : tok;
+  });
+}
+function advancedEncode(text) {
+  const rev = Array.from(basicEncode(text)).reverse().join('');
+  return bytesToB64(utf8(rev));
+}
+function advancedDecodeRaw(encoded) {
+  const rev = decodeUtf8Strict(b64ToBytes(encoded), 'err.badBase64');
+  return Array.from(rev).reverse().join('');
+}
+function advancedDecode(encoded) { return basicDecode(advancedDecodeRaw(encoded)); }
+function expertEncode(text, key) {
+  key = key || 'OJANIX';
+  const layer = basicEncode(text);
+  return bytesToB64(xorBytes(utf8(layer), utf8(key)));
+}
+function expertDecodeRaw(encoded, key) {
+  key = key || 'OJANIX';
+  return decodeUtf8Strict(xorBytes(b64ToBytes(encoded), utf8(key)), 'err.badKey');
+}
+function expertDecode(encoded, key) { return basicDecode(expertDecodeRaw(encoded, key)); }
+
+/* ---------- XOR ---------- */
+function xorBytes(bytes, keyBytes) {
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+  return out;
+}
+function xorEncode(text, key) {
+  if (!key) throw new Error(t('err.needKey'));
+  const ct = xorBytes(utf8(text), utf8(key));
+  return 'OJX4:XOR:' + bytesToB64(utf8(key)) + ':' + bytesToB64(ct);
+}
+function xorDecodeRaw(raw, key) {
+  if (!key) throw new Error(t('err.needKey'));
+  return decodeUtf8Strict(xorBytes(b64ToBytes(raw), utf8(key)), 'err.badKey');
+}
+
+/* ---------- Classical ciphers (RU + EN) ---------- */
+const ALPHA = {
+  enUp: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', enLo: 'abcdefghijklmnopqrstuvwxyz',
+  ruUp: 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', ruLo: 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
+};
+const LETTER_INDEX = new Map();
+Object.keys(ALPHA).forEach((k) => {
+  const s = ALPHA[k];
+  for (let i = 0; i < s.length; i++) LETTER_INDEX.set(s[i], { alpha: s, idx: i });
+});
+function caesarTransform(text, shift) {
+  let out = '';
+  for (const ch of text) {
+    const info = LETTER_INDEX.get(ch);
+    if (!info) { out += ch; continue; }
+    const len = info.alpha.length;
+    const pos = ((info.idx + shift) % len + len) % len;
+    out += info.alpha[pos];
+  }
+  return out;
+}
+function normShift(shift) { shift = parseInt(shift, 10) || 0; return ((shift % 33) + 33) % 33; }
+function caesarEncode(text, shift) { const s = normShift(shift); return 'OJX4:CAESAR:' + s + ':' + caesarTransform(text, s); }
+function atbashTransform(text) {
+  let out = '';
+  for (const ch of text) {
+    const info = LETTER_INDEX.get(ch);
+    out += info ? info.alpha[info.alpha.length - 1 - info.idx] : ch;
+  }
+  return out;
+}
+function atbashEncode(text) { return 'OJX4:ATBASH:' + atbashTransform(text); }
+function vigenereTransform(text, key, dir) {
+  const keyIdx = [];
+  for (const ch of String(key || '')) {
+    const info = LETTER_INDEX.get(ch);
+    if (info) keyIdx.push(info.idx);
+  }
+  if (!keyIdx.length) throw new Error(t('err.badVigenereKey'));
+  let out = '', ki = 0;
+  for (const ch of text) {
+    const info = LETTER_INDEX.get(ch);
+    if (!info) { out += ch; continue; }
+    const len = info.alpha.length;
+    const sh = (keyIdx[ki % keyIdx.length] % len) * dir;
+    out += info.alpha[((info.idx + sh) % len + len) % len];
+    ki++;
+  }
+  return out;
+}
+function vigenereEncode(text, key) {
+  const k = String(key || '').trim();
+  const cipher = vigenereTransform(text, k, 1);
+  return 'OJX4:VIGENERE:' + bytesToB64(utf8(k)) + ':' + cipher;
+}
+
+/* ---------- Simple encodings as envelopes ---------- */
+function b64Encode(text) { return 'OJX4:B64:' + bytesToB64(utf8(text)); }
+function hexEncode(text) { return 'OJX4:HEX:' + bytesToHex(utf8(text)); }
+function binEncode(text) { return 'OJX4:BIN:' + bytesToBin(utf8(text)); }
+
+/* ---------- AES-256-GCM (PBKDF2-SHA256) ---------- */
+const PBKDF2_ITER = 150000;
+function requireCrypto() {
+  if (!(globalThis.crypto && crypto.subtle)) throw new Error(t('err.noCrypto'));
+}
+async function deriveAesKey(password, salt, iterations, usages) {
+  requireCrypto();
+  const base = await crypto.subtle.importKey('raw', utf8(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, usages
+  );
+}
+async function aesEncrypt(text, password) {
+  if (!password) throw new Error(t('err.needPassword'));
+  const salt = randomBytes(16), iv = randomBytes(12);
+  const key = await deriveAesKey(password, salt, PBKDF2_ITER, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, utf8(text)));
+  return 'OJX4:AES:' + PBKDF2_ITER + ':' + bytesToB64(salt) + ':' + bytesToB64(iv) + ':' + bytesToB64(ct);
+}
+async function aesDecryptParts(iterStr, saltB64, ivB64, ctB64, password) {
+  if (!password) throw new Error(t('err.needPassword'));
+  const iterations = parseInt(iterStr, 10);
+  if (!Number.isFinite(iterations) || iterations < 1000 || iterations > 5000000) throw new Error(t('err.badEnvelope'));
+  let salt, iv, ct;
+  try { salt = b64ToBytes(saltB64); iv = b64ToBytes(ivB64); ct = b64ToBytes(ctB64); }
+  catch (e) { throw new Error(t('err.badEnvelope')); }
+  const key = await deriveAesKey(password, salt, iterations, ['decrypt']);
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return tdLoose.decode(new Uint8Array(pt));
+  } catch (e) { throw new Error(t('err.badKey')); }
+}
+
+/* =========================================================================
+   Core part 2: OJX4 envelopes, legacy share codes, auto-detect, dispatch, file vault
+   ========================================================================= */
+function splitOnce(str) {
+  const i = str.indexOf(':');
+  if (i < 0) throw new Error(t('err.badEnvelope'));
+  return [str.slice(0, i), str.slice(i + 1)];
+}
+
+/* Decodes any OJX4:<ALG>:… envelope. ctx.key is used for AES only. */
+async function decodeOjx4(code, ctx = {}) {
+  const s = String(code).trim();
+  if (!/^OJX4:/i.test(s)) throw new Error(t('err.badEnvelope'));
+  const rest = s.slice(5);
+  const head = splitOnce(rest);
+  const alg = head[0].toUpperCase();
+  const body = head[1];
+  switch (alg) {
+    case 'CAESAR': {
+      const p = splitOnce(body);
+      const shift = parseInt(p[0], 10);
+      if (!Number.isFinite(shift)) throw new Error(t('err.badEnvelope'));
+      return { text: caesarTransform(p[1], -shift), alg: 'caesar' };
+    }
+    case 'ATBASH':
+      return { text: atbashTransform(body), alg: 'atbash' };
+    case 'VIGENERE': {
+      const p = splitOnce(body);
+      const key = decodeUtf8Strict(b64ToBytes(p[0]), 'err.badEnvelope');
+      return { text: vigenereTransform(p[1], key, -1), alg: 'vigenere' };
+    }
+    case 'XOR': {
+      const p = splitOnce(body);
+      const key = decodeUtf8Strict(b64ToBytes(p[0]), 'err.badEnvelope');
+      const data = b64ToBytes(p[1]);
+      return { text: decodeUtf8Strict(xorBytes(data, utf8(key)), 'err.badKey'), alg: 'xor' };
+    }
+    case 'AES': {
+      const p = body.split(':');
+      if (p.length !== 4) throw new Error(t('err.badEnvelope'));
+      const text = await aesDecryptParts(p[0], p[1], p[2], p[3], ctx.key || '');
+      return { text, alg: 'aes' };
+    }
+    case 'B64':
+      return { text: decodeUtf8Strict(b64ToBytes(body), 'err.badBase64'), alg: 'b64' };
+    case 'HEX':
+      return { text: decodeUtf8Strict(hexToBytes(body), 'err.badHex'), alg: 'hex' };
+    case 'BIN':
+      return { text: decodeUtf8Strict(binToBytes(body), 'err.badBin'), alg: 'bin' };
+    default:
+      throw new Error(t('err.badEnvelope'));
+  }
+}
+
+/* Legacy v3 share codes: OJANIX:BASIC|ADVANCED|EXPERT:<…> */
+function decodeLegacyShare(code, userKey) {
+  const s = String(code).trim();
+  if (!/^OJANIX:/i.test(s)) throw new Error(t('err.badEnvelope'));
+  const head = splitOnce(s.slice(7));
+  const type = head[0].toUpperCase();
+  const body = head[1];
+  if (type === 'BASIC') {
+    return { text: decodeUtf8Strict(b64ToBytes(body), 'err.badBase64'), alg: 'legacy-share-basic' };
+  }
+  if (type === 'ADVANCED') {
+    const rev = decodeUtf8Strict(b64ToBytes(body), 'err.badBase64');
+    return { text: Array.from(rev).reverse().join(''), alg: 'legacy-share-advanced' };
+  }
+  if (type === 'EXPERT') {
+    const p = splitOnce(body);
+    const embeddedKey = p[0];
+    const key = userKey || embeddedKey || 'OJANIX';
+    const data = b64ToBytes(p[1]);
+    return { text: decodeUtf8Strict(xorBytes(data, utf8(key)), 'err.badKey'), alg: 'legacy-share-expert' };
+  }
+  throw new Error(t('err.badEnvelope'));
+}
+
+function looksLikeBase64(s) {
+  const clean = String(s).replace(/\s+/g, '');
+  return clean.length >= 4 && clean.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(clean);
+}
+function printableScore(str) {
+  if (!str) return 0;
+  let good = 0, total = 0;
+  for (const ch of str) {
+    total++;
+    const c = ch.codePointAt(0);
+    if (c === 9 || c === 10 || c === 13 || (c >= 32 && c !== 127 && c !== 0xFFFD)) good++;
+  }
+  return total ? good / total : 0;
+}
+
+/* Tries to recognize the format of the input. Returns { text, alg, auto } or null. */
+async function autoDecode(input, ctx) {
+  const s = String(input).trim();
+  if (!s) return null;
+  const link = s.match(/#ojx=([A-Za-z0-9\-_]+)/);
+  if (link) {
+    try { return { text: decodeUtf8Strict(b64UrlDecode(link[1]), 'err.badBase64'), alg: 'link', auto: true }; } catch (e) {}
+  }
+  if (/^OJX4:/i.test(s)) {
+    const r = await decodeOjx4(s, ctx);
+    return { text: r.text, alg: r.alg, auto: true };
+  }
+  if (/^OJANIX:/i.test(s)) {
+    const r = decodeLegacyShare(s, ctx.key || '');
+    return { text: r.text, alg: r.alg, auto: true };
+  }
+  /* OJANix Basic tokens */
+  if (TOKEN_TEST.test(s)) {
+    const dec = basicDecode(s);
+    if (dec !== s) return { text: dec, alg: 'ojx-basic', auto: true };
+  }
+  if (looksLikeBase64(s)) {
+    /* OJANix Advanced: reversed Base64 text that contains tokens once reversed */
+    try {
+      const decoded = tdStrict.decode(b64ToBytes(s));
+      const back = Array.from(decoded).reverse().join('');
+      if (TOKEN_TEST.test(back)) return { text: basicDecode(back), alg: 'ojx-advanced', auto: true };
+    } catch (e) {}
+    /* OJANix Expert (legacy key OJANIX, or the key typed by the user) */
+    const keys = ['OJANIX'];
+    if (ctx.key && ctx.key !== 'OJANIX') keys.push(ctx.key);
+    for (const k of keys) {
+      try {
+        const raw = tdStrict.decode(xorBytes(b64ToBytes(s), utf8(k)));
+        if (raw.length > 0 && printableScore(raw) > 0.97) {
+          return { text: basicDecode(raw), alg: 'ojx-expert', auto: true };
+        }
+      } catch (e) {}
+    }
+    /* Plain Base64 text */
+    try {
+      const text = tdStrict.decode(b64ToBytes(s));
+      if (text.length > 0 && printableScore(text) > 0.95) {
+        return { text, alg: 'raw-b64', auto: true };
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+/* ---------- Unified encode / decode dispatchers ---------- */
+async function encryptWith(cipher, text, ctx) {
+  switch (cipher) {
+    case 'ojx-basic': return basicEncode(text);
+    case 'ojx-advanced': return advancedEncode(text);
+    case 'ojx-expert': return expertEncode(text, String(ctx.key || '').trim() || 'OJANIX');
+    case 'aes': return aesEncrypt(text, ctx.key);
+    case 'xor': return xorEncode(text, ctx.key);
+    case 'caesar': return caesarEncode(text, ctx.shift);
+    case 'atbash': return atbashEncode(text);
+    case 'vigenere': return vigenereEncode(text, ctx.key);
+    case 'b64': return b64Encode(text);
+    case 'hex': return hexEncode(text);
+    case 'bin': return binEncode(text);
+    default: throw new Error(t('err.unknownAlg'));
+  }
+}
+
+const ENVELOPE_ALG = {
+  caesar: 'CAESAR', atbash: 'ATBASH', vigenere: 'VIGENERE', xor: 'XOR',
+  aes: 'AES', b64: 'B64', hex: 'HEX', bin: 'BIN'
+};
+
+async function decryptWith(cipher, text, ctx) {
+  const s = String(text).trim();
+  /* 1) If the input is an OJX4 envelope of the selected cipher, decode it directly */
+  const envAlg = ENVELOPE_ALG[cipher];
+  if (envAlg && new RegExp('^OJX4:' + envAlg + ':', 'i').test(s)) {
+    return (await decodeOjx4(s, ctx)).text;
+  }
+  /* 2) Raw (prefix-less) decoding */
+  switch (cipher) {
+    case 'ojx-basic': return basicDecode(text);
+    case 'ojx-advanced': return advancedDecode(s);
+    case 'ojx-expert': return expertDecode(s, String(ctx.key || '').trim() || 'OJANIX');
+    case 'aes': throw new Error(t('err.aesEnvelope'));
+    case 'xor': return xorDecodeRaw(s, ctx.key);
+    case 'caesar': return caesarTransform(text, -normShift(ctx.shift));
+    case 'atbash': return atbashTransform(text);
+    case 'vigenere': return vigenereTransform(text, ctx.key, -1);
+    case 'b64': return decodeUtf8Strict(b64ToBytes(s), 'err.badBase64');
+    case 'hex': return decodeUtf8Strict(hexToBytes(s), 'err.badHex');
+    case 'bin': return decodeUtf8Strict(binToBytes(s), 'err.badBin');
+    default: throw new Error(t('err.unknownAlg'));
+  }
+}
+
+/* ---------- Encrypted file container (AES-256-GCM) ---------- */
+const FILE_MAGIC = 'OJXFILE4';
+async function encryptFileBytes(name, bytes, password) {
+  if (!password) throw new Error(t('err.filePw'));
+  const salt = randomBytes(16), iv = randomBytes(12);
+  const key = await deriveAesKey(password, salt, PBKDF2_ITER, ['encrypt']);
+  const nameBytes = utf8(String(name).slice(0, 180));
+  const plain = new Uint8Array(2 + nameBytes.length + bytes.length);
+  plain[0] = (nameBytes.length >> 8) & 255;
+  plain[1] = nameBytes.length & 255;
+  plain.set(nameBytes, 2);
+  plain.set(bytes, 2 + nameBytes.length);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+  const out = new Uint8Array(8 + 4 + 16 + 12 + ct.length);
+  for (let i = 0; i < 8; i++) out[i] = FILE_MAGIC.charCodeAt(i);
+  new DataView(out.buffer).setUint32(8, PBKDF2_ITER, false);
+  out.set(salt, 12);
+  out.set(iv, 28);
+  out.set(ct, 40);
+  return out;
+}
+async function decryptFileBytes(bytes, password) {
+  if (!bytes || bytes.length < 40 + 16) throw new Error(t('err.fileMagic'));
+  for (let i = 0; i < 8; i++) if (bytes[i] !== FILE_MAGIC.charCodeAt(i)) throw new Error(t('err.fileMagic'));
+  if (!password) throw new Error(t('err.filePw'));
+  const iterations = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(8, false);
+  if (iterations < 1000 || iterations > 5000000) throw new Error(t('err.fileMagic'));
+  const salt = bytes.slice(12, 28), iv = bytes.slice(28, 40), ct = bytes.slice(40);
+  const key = await deriveAesKey(password, salt, iterations, ['decrypt']);
+  let plain;
+  try { plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct)); }
+  catch (e) { throw new Error(t('err.badKey')); }
+  const n = (plain[0] << 8) | plain[1];
+  if (2 + n > plain.length) throw new Error(t('err.badKey'));
+  return { name: tdLoose.decode(plain.slice(2, 2 + n)) || 'decrypted-file', data: plain.slice(2 + n) };
+}
+
+/* ---------- Cipher metadata & labels ---------- */
+const CIPHER_ORDER = ['ojx-basic', 'ojx-advanced', 'ojx-expert', 'aes', 'xor', 'caesar', 'atbash', 'vigenere', 'b64', 'hex', 'bin'];
+const CIPHER_META = {
+  'ojx-basic': { icon: 'fa-cubes', needs: 'none' },
+  'ojx-advanced': { icon: 'fa-object-group', needs: 'none' },
+  'ojx-expert': { icon: 'fa-user-secret', needs: 'key-optional', badge: 'badge.key' },
+  'aes': { icon: 'fa-shield-halved', needs: 'password', badge: 'badge.pw', badgeHot: true },
+  'xor': { icon: 'fa-code', needs: 'key', badge: 'badge.key' },
+  'caesar': { icon: 'fa-arrows-left-right', needs: 'shift', badge: 'badge.shift' },
+  'atbash': { icon: 'fa-arrows-rotate', needs: 'none' },
+  'vigenere': { icon: 'fa-key', needs: 'key', badge: 'badge.key' },
+  'b64': { icon: 'fa-file-code', needs: 'none' },
+  'hex': { icon: 'fa-hashtag', needs: 'none' },
+  'bin': { icon: 'fa-1', needs: 'none' }
+};
+const KEY_LABEL = {
+  'ojx-expert': ['key.expert', 'key.expertPh'],
+  'xor': ['key.xor', 'key.xorPh'],
+  'vigenere': ['key.vigenere', 'key.vigenerePh'],
+  'aes': ['key.aes', 'key.aesPh']
+};
+function algLabel(alg) {
+  if (CIPHER_META[alg]) return t('cipher.' + alg);
+  const map = {
+    'legacy-share-basic': 'OJANIX:BASIC', 'legacy-share-advanced': 'OJANIX:ADVANCED',
+    'legacy-share-expert': 'OJANIX:EXPERT', 'raw-b64': 'Base64',
+    'link': state.lang === 'ru' ? 'Ссылка' : 'Share link'
+  };
+  return map[alg] || alg;
+}
+
+/* =========================================================================
+   Core part 3: password strength, key generator, samples, OJANix playground
+   ========================================================================= */
+function pwScore(pw) {
+  if (!pw) return 0;
+  let c = 0;
+  if (pw.length >= 8) c++;
+  if (pw.length >= 12) c++;
+  if (/\p{Ll}/u.test(pw) && /\p{Lu}/u.test(pw)) c++;
+  if (/\d/.test(pw)) c++;
+  if (/[^\p{L}\p{N}\s]/u.test(pw) || pw.length >= 18) c++;
+  return c <= 1 ? 1 : c === 2 ? 2 : c === 3 ? 3 : 4;
+}
+function paintStrength(barsEl, labelEl, score) {
+  const spans = barsEl.children;
+  for (let i = 0; i < spans.length; i++) spans[i].className = i < score ? 'on s' + score : '';
+  labelEl.textContent = t('pw.' + score);
+}
+function genRandomKey(kind) {
+  const sets = {
+    letters: 'ABCDEFGHJKLMNPQRSTUVWXYZ',
+    pass: 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',
+    strong: 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+?'
+  };
+  const chars = sets[kind] || sets.pass;
+  const len = kind === 'letters' ? 8 : 16;
+  let out = '';
+  for (let i = 0; i < len; i++) out += chars[randInt(chars.length)];
+  return out;
+}
+const SAMPLES = {
+  en: [
+    'Hello, world! This is OJANix — your local encryption toolkit.',
+    'Secret message #42: meet at 21:00 near the old oak tree.',
+    'Knowledge is power, and encryption is freedom.'
+  ],
+  ru: [
+    'Привет, мир! Это OJANix — твой локальный шифратор.',
+    'Секретное сообщение №42: явка в 21:00 у старого дуба.',
+    'Знание — сила, а шифрование — свобода.'
+  ]
+};
+
+/* ---------- Playground interpreter ---------- */
+function evalOjanixExpr(expr, vars) {
+  try {
+    const names = Object.keys(vars).filter((n) => /^[A-Za-z_$][\w$]*$/.test(n) && n !== 'eval' && n !== 'arguments');
+    const shadowAll = ['window', 'document', 'globalThis', 'self', 'top', 'parent', 'localStorage', 'sessionStorage',
+      'fetch', 'XMLHttpRequest', 'WebSocket', 'alert', 'confirm', 'prompt', 'open', 'location', 'navigator', 'indexedDB'];
+    const shadow = shadowAll.filter((n) => !names.includes(n));
+    const fn = new Function(...names, ...shadow, 'return (' + expr + ');');
+    const res = fn(...names.map((n) => vars[n]), ...shadow.map(() => undefined));
+    if (res === undefined || res === null) return '';
+    if (typeof res === 'object') { try { return JSON.stringify(res); } catch (e) { return String(res); } }
+    return String(res);
+  } catch (err) {
+    return '⚠ ' + err.message;
+  }
+}
+function ojanixCmd(content, vars, alerts) {
+  const m = String(content).match(/^\s*([A-Za-z_]\w*)\s*([\s\S]*)$/);
+  if (!m) return '';
+  const cmd = m[1].toLowerCase();
+  const rest = m[2].trim();
+  const locale = state.lang === 'ru' ? 'ru-RU' : 'en-US';
+  switch (cmd) {
+    case 'set': {
+      const sm = rest.match(/^([A-Za-z_$][\w$]*)\s*(?:=|\s)\s*([\s\S]*)$/);
+      if (sm) vars[sm[1]] = sm[2];
+      return '';
+    }
+    case 'print': return escHtml(rest);
+    case 'alert': if (rest) alerts.push(rest); return '';
+    case 'math': return escHtml(evalOjanixExpr(rest, vars));
+    case 'upper': return escHtml(rest.toLocaleUpperCase(locale));
+    case 'lower': return escHtml(rest.toLocaleLowerCase(locale));
+    case 'reverse': return escHtml([...rest].reverse().join(''));
+    case 'len': return String([...rest].length);
+    case 'repeat': {
+      const rm = rest.match(/^(\d+)\s+([\s\S]*)$/);
+      if (!rm) return '';
+      return escHtml(rm[2].repeat(Math.min(parseInt(rm[1], 10), 500)));
+    }
+    case 'color': {
+      const cm = rest.match(/^(\S+)\s+([\s\S]*)$/);
+      return cm ? '<span style="color:' + escAttr(cm[1]) + '">' + cm[2] + '</span>' : '';
+    }
+    case 'bg': {
+      const bm = rest.match(/^(\S+)\s+([\s\S]*)$/);
+      return bm ? '<span style="background:' + escAttr(bm[1]) + ';padding:1px 5px;border-radius:5px;color:#111">' + bm[2] + '</span>' : '';
+    }
+    case 'size': {
+      const zm = rest.match(/^(\d+(?:\.\d+)?)(px|em|rem|%)?\s+([\s\S]*)$/);
+      return zm ? '<span style="font-size:' + zm[1] + (zm[2] || 'px') + '">' + zm[3] + '</span>' : '';
+    }
+    case 'date': return escHtml(new Date().toLocaleDateString(locale));
+    case 'time': return escHtml(new Date().toLocaleTimeString(locale));
+    case 'random': {
+      const rm = rest.match(/^(-?\d+)\s+(-?\d+)$/);
+      if (!rm) return '0';
+      const a = parseInt(rm[1], 10), b = parseInt(rm[2], 10);
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      return String(lo + Math.floor(Math.random() * (hi - lo + 1)));
+    }
+    default:
+      return '<span style="color:#b45309;font-family:monospace">⚠ unknown command: ' + escHtml(cmd) + '</span>';
+  }
+}
+function renderOjanix(src) {
+  const vars = Object.create(null);
+  const alerts = [];
+  let i = 0;
+  function parse(stop, rawMode) {
+    let out = '';
+    while (i < src.length) {
+      if (stop && src.startsWith(stop, i)) { i += stop.length; return { text: out, closed: true, stop }; }
+      if (src.startsWith('{=', i)) {
+        i += 2;
+        const inner = parse('=}', true);
+        if (!inner.closed) { out += '{=' + inner.text; continue; }
+        const val = String(evalOjanixExpr(inner.text.trim(), vars));
+        out += rawMode ? val : escHtml(val);
+      } else if (src.startsWith('{!', i)) {
+        i += 2;
+        const inner = parse('}', true);
+        if (!inner.closed) { out += '{!' + inner.text; continue; }
+        /* Both {!cmd args} and {!cmd args!} are accepted: a trailing "!" is an optional marker */
+        let content = inner.text;
+        if (content.charAt(content.length - 1) === '!') content = content.slice(0, -1);
+        out += ojanixCmd(content, vars, alerts);
+      } else {
+        out += src[i++];
+      }
+    }
+    return { text: out, closed: false };
+  }
+  const html = parse(null, false).text;
+  return { html, alerts };
+}
+function buildOjanixDoc(src) {
+  const r = renderOjanix(src);
+  let alertScript = '';
+  if (r.alerts.length) {
+    const payload = JSON.stringify(r.alerts).replace(/</g, '\\u003c');
+    alertScript = '<script>window.addEventListener("load",function(){var __a=' + payload + ';' +
+      'setTimeout(function(){for(var i=0;i<__a.length;i++){try{alert(__a[i]);}catch(e){}}},80);});<\/script>';
+  }
+  if (/<html[\s>]/i.test(r.html)) {
+    if (/<\/body>/i.test(r.html)) return r.html.replace(/<\/body>/i, alertScript + '</body>');
+    return r.html + alertScript;
+  }
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<style>body{font-family:"Segoe UI",system-ui,Arial,sans-serif;padding:20px;line-height:1.55;color:#111;background:#fff;margin:0}' +
+    'code{font-family:monospace;background:#f1f5f9;padding:1px 5px;border-radius:4px}</style></head><body>' + r.html + alertScript + '</body></html>';
+}
+
+const PLAY_EXAMPLES = [
+  { titleKey: 'play.ex1', code: `<h1>{!color #00c896 Hello, OJANix!!}</h1>
+<p>2 + 2 = {= 2 + 2 =}</p>
+{!set name = World!}
+<p>Hello, <b>{= name =}</b>! Today is {!date!}.</p>
+<p>Rendered with {!bg #d1fae5 OJANix Playground}</p>` },
+  { titleKey: 'play.ex2', code: `<div style="font-family:system-ui;padding:26px;border-radius:18px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;max-width:420px;margin:24px auto;box-shadow:0 18px 40px rgba(0,0,0,.35)">
+  <h2 style="margin:0 0 10px;color:#00c896">{!upper OJANix Playground!}</h2>
+  <p style="opacity:.85;margin:0 0 12px">Lucky number: <b>{!random 1 100!}</b></p>
+  <p style="margin:0;font-size:22px;letter-spacing:6px">{!repeat 5 ★ !}</p>
+  <p style="margin:14px 0 0;font-size:13px;opacity:.6">Built with OJANix v4.0</p>
+</div>` },
+  { titleKey: 'play.ex3', code: `<h2>Variables &amp; math</h2>
+{!set price = 1990!}
+{!set discount = 0.15!}
+<p>Price: <b>{= price =} ₽</b></p>
+<p>Discount: <b>{= discount * 100 =}%</b></p>
+<p>Total: <b>{= Math.round(price * (1 - discount)) =} ₽</b></p>
+<p>Square root of 144: <b>{!math Math.sqrt(144)!}</b></p>
+<p>Text length of "OJANix": <b>{!len OJANix!}</b></p>` },
+  { titleKey: 'play.ex4', code: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center; font-family:system-ui; background:#070b14; color:#e8eefb; }
+  .card { padding:34px 42px; border-radius:22px; background:linear-gradient(135deg,#00c896,#7c5cff); color:#04140f; text-align:center; box-shadow:0 24px 60px rgba(0,200,150,.3); }
+  h1 { margin:0 0 6px; font-size:34px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>{= 'OJANix'.toUpperCase() =}</h1>
+    <p>A complete HTML page rendered by the playground.</p>
+  </div>
+</body>
+</html>` },
+  { titleKey: 'play.ex5', code: `<h2>Alerts &amp; random</h2>
+<p>Random number: <b>{!random 1 1000!}</b></p>
+{!set secret = {!upper hidden message!}!}
+<p>Secret variable: <b>{= secret =}</b></p>
+<p>Reversed: <b>{!reverse OJANix!}</b></p>
+<p>Highlighted: {!bg #ffe066 important text!}</p>
+{!alert Hello from OJANix!!}` }
+];
+
+/* =========================================================================
+   App part 1: shared UI helpers, theme/accent/language, Cipher Lab
+   ========================================================================= */
+let toastTimer = null;
+function showToast(msg, type) {
+  const box = $('toast');
+  $('toastText').textContent = msg;
+  box.classList.toggle('err', type === 'err');
+  $('toastIcon').className = type === 'err' ? 'fas fa-circle-exclamation' : 'fas fa-circle-check';
+  box.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 3400);
+}
+
+async function copyText(text, okMsg) {
+  if (!text) { showToast(t('toast.emptyOutput'), 'err'); return false; }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg || t('toast.copied'));
+    return true;
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) { showToast(okMsg || t('toast.copied')); return true; }
+    } catch (e2) {}
+    showToast(t('toast.copyFail'), 'err');
+    return false;
+  }
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function downloadText(text, filename, mime) {
+  downloadBlob(new Blob([text], { type: mime || 'text/plain;charset=utf-8' }), filename);
+  showToast(t('toast.saved'));
+}
+function stamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + '-' + p(d.getMinutes());
+}
+
+/* ---------- i18n applied to static DOM ---------- */
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $$('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  $('langLabel').textContent = state.lang === 'ru' ? 'EN' : 'RU';
+  document.title = state.lang === 'ru' ? 'OJANix v4.0 — Шифратор' : 'OJANix v4.0 — Cipher Lab';
+}
+function applyLang() {
+  applyI18n();
+  renderCipherGrid();
+  renderGuide();
+  renderExamples();
+  updateOptions();
+  renderShareLevel();
+  renderHistory();
+  updateCounts();
+  updateKeyStrength();
+  paintStrength($('pwStrengthBars'), $('pwStrengthLabel'), pwScore($('pwOutput').value));
+  setStats('');
+}
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  $('themeIcon').className = state.theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+}
+function applyAccent() {
+  document.documentElement.dataset.accent = state.accent;
+  $$('.swatch').forEach((s) => s.classList.toggle('active', s.dataset.accent === state.accent));
+}
+
+/* ---------- Cipher deck ---------- */
+function renderCipherGrid() {
+  const grid = $('cipherGrid');
+  grid.innerHTML = '';
+  CIPHER_ORDER.forEach((id) => {
+    const meta = CIPHER_META[id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cipher-tile' + (state.cipher === id ? ' active' : '');
+    btn.dataset.cipher = id;
+    btn.setAttribute('aria-pressed', state.cipher === id ? 'true' : 'false');
+    btn.innerHTML =
+      '<div class="ct-top"><span class="ct-ico"><i class="fas ' + meta.icon + '"></i></span>' +
+      '<span class="ct-name">' + escHtml(t('cipher.' + id)) + '</span>' +
+      (meta.badge ? '<span class="ct-badge' + (meta.badgeHot ? ' hot' : '') + '">' + escHtml(t(meta.badge)) + '</span>' : '') +
+      '</div><div class="ct-desc">' + escHtml(t('cipher.' + id + '.desc')) + '</div>';
+    btn.addEventListener('click', () => selectCipher(id));
+    grid.appendChild(btn);
+  });
+}
+function selectCipher(id, silent) {
+  if (!CIPHER_META[id]) id = 'ojx-basic';
+  state.cipher = id;
+  store.set('ojx4_cipher', id);
+  $$('.cipher-tile').forEach((b) => {
+    const on = b.dataset.cipher === id;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  updateOptions();
+}
+function updateOptions() {
+  const needs = CIPHER_META[state.cipher].needs;
+  const showKey = needs === 'key' || needs === 'key-optional' || needs === 'password';
+  $('keyGroup').hidden = !showKey;
+  $('shiftGroup').hidden = needs !== 'shift';
+  $('strengthWrap').hidden = needs !== 'password';
+  if (showKey) {
+    const kl = KEY_LABEL[state.cipher];
+    if (kl) {
+      $('keyLabel').textContent = t(kl[0]);
+      $('cipherKey').placeholder = t(kl[1]);
+    }
+  }
+  $('cipherHint').textContent = t('hint.' + state.cipher);
+  if (needs === 'password') updateKeyStrength();
+}
+function updateKeyStrength() {
+  paintStrength($('strengthBars'), $('strengthLabel'), pwScore($('cipherKey').value));
+}
+function getCtx() {
+  return { key: $('cipherKey').value, shift: parseInt($('caesarRange').value, 10) || 0 };
+}
+
+/* ---------- Counters & stats line ---------- */
+function updateCounts() {
+  const a = $('inputText').value, b = $('outputText').value;
+  $('inputCount').textContent = t('count.fmt', { n: a.length, b: utf8(a).length });
+  $('outputCount').textContent = t('count.fmt', { n: b.length, b: utf8(b).length });
+}
+function setStats(text, cls) {
+  const el = $('opStats');
+  el.textContent = text || '';
+  el.className = 'stats-line' + (cls ? ' ' + cls : '');
+}
+function fail(err) {
+  const msg = err && err.message ? err.message : String(err);
+  setStats('⚠ ' + msg, 'err');
+  showToast(msg, 'err');
+}
+
+/* ---------- History ---------- */
+function addHistory(mode, cipher, input, output) {
+  const item = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    mode, cipher, input: String(input).slice(0, 4000), output: String(output).slice(0, 4000), ts: Date.now()
+  };
+  state.history.unshift(item);
+  if (state.history.length > 30) state.history.length = 30;
+  store.set('ojx4_history', JSON.stringify(state.history));
+  renderHistory();
+}
+function timeShort(ts) {
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString([], { day: '2-digit', month: '2-digit' });
+}
+function renderHistory() {
+  const list = $('historyList');
+  $('historyCount').textContent = state.history.length ? String(state.history.length) : '';
+  list.innerHTML = '';
+  if (!state.history.length) {
+    const d = document.createElement('div');
+    d.className = 'history-empty';
+    d.textContent = t('history.empty');
+    list.appendChild(d);
+    return;
+  }
+  state.history.forEach((item) => {
+    const isEnc = item.mode === 'enc';
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    row.title = new Date(item.ts).toLocaleString();
+    row.innerHTML =
+      '<span class="h-ico' + (isEnc ? '' : ' dec') + '"><i class="fas ' + (isEnc ? 'fa-lock' : 'fa-lock-open') + '"></i></span>' +
+      '<div class="h-main"><div class="h-text"></div><div class="h-meta"><span class="h-badge"></span><span>' +
+      escHtml(t(isEnc ? 'mode.enc' : 'mode.dec')) + '</span></div></div>' +
+      '<span class="h-time">' + escHtml(timeShort(item.ts)) + '</span>' +
+      '<button class="h-del" type="button" title="' + escHtml(t('btn.clear')) + '"><i class="fas fa-xmark"></i></button>';
+    const src = (isEnc ? item.input : item.output) || item.input || '';
+    const preview = src.replace(/\s+/g, ' ').trim() || '…';
+    row.querySelector('.h-text').textContent = preview.slice(0, 120) + (preview.length > 120 ? '…' : '');
+    row.querySelector('.h-badge').textContent = algLabel(item.cipher);
+    row.addEventListener('click', () => {
+      $('inputText').value = item.input;
+      $('outputText').value = item.output;
+      if (CIPHER_META[item.cipher]) selectCipher(item.cipher, true);
+      updateCounts();
+      setStats('');
+      showToast(t('toast.historyLoaded'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    row.querySelector('.h-del').addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.history = state.history.filter((h) => h.id !== item.id);
+      store.set('ojx4_history', JSON.stringify(state.history));
+      renderHistory();
+      showToast(t('toast.historyRemoved'));
+    });
+    list.appendChild(row);
+  });
+}
+
+/* ---------- Encrypt / Decrypt ---------- */
+async function handleEncrypt() {
+  const text = $('inputText').value;
+  if (!text) { showToast(t('toast.emptyInput'), 'err'); setStats(''); return; }
+  const btn = $('btnEncrypt');
+  btn.disabled = true;
+  try {
+    const ctx = getCtx();
+    const t0 = performance.now();
+    const out = await encryptWith(state.cipher, text, ctx);
+    const ms = Math.max(0.1, performance.now() - t0);
+    $('outputText').value = out;
+    updateCounts();
+    const label = algLabel(state.cipher);
+    setStats(t('stats.fmt', { cipher: label, ms: ms.toFixed(1), inB: utf8(text).length, outB: utf8(out).length }), 'ok');
+    addHistory('enc', state.cipher, text, out);
+    showToast(t('toast.encoded', { cipher: label, ms: ms.toFixed(1) }));
+  } catch (err) {
+    fail(err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+async function handleDecrypt() {
+  const text = $('inputText').value;
+  if (!text.trim()) { showToast(t('toast.emptyInput'), 'err'); setStats(''); return; }
+  const btn = $('btnDecrypt');
+  btn.disabled = true;
+  try {
+    const ctx = getCtx();
+    const s = text.trim();
+    let res = null, auto = false;
+    if ($('autoDetect').checked) {
+      try { res = await autoDecode(text, ctx); }
+      catch (e) {
+        if (/^OJX4:/i.test(s) || /^OJANIX:/i.test(s)) throw e;
+        res = null;
+      }
+    }
+    const t0 = performance.now();
+    let out, usedAlg;
+    if (res) { out = res.text; usedAlg = res.alg; auto = true; }
+    else { out = await decryptWith(state.cipher, text, ctx); usedAlg = state.cipher; }
+    const ms = Math.max(0.1, performance.now() - t0);
+    $('outputText').value = out;
+    updateCounts();
+    if (auto && CIPHER_META[usedAlg] && usedAlg !== state.cipher) selectCipher(usedAlg, true);
+    const label = auto ? t('stats.autoPrefix', { cipher: algLabel(usedAlg) }) : algLabel(state.cipher);
+    setStats(t('stats.fmt', { cipher: label, ms: ms.toFixed(1), inB: utf8(text).length, outB: utf8(out).length }), 'ok');
+    addHistory('dec', CIPHER_META[usedAlg] ? usedAlg : state.cipher, text, out);
+    showToast(auto ? t('toast.autoDecoded', { cipher: algLabel(usedAlg) }) : t('toast.decoded', { cipher: label }));
+  } catch (err) {
+    fail(err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- File Vault handlers ---------- */
+async function onEncFileSelected(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 64 * 1024 * 1024) throw new Error(t('err.fileTooBig'));
+    const pw = $('cipherKey').value;
+    if (!pw) {
+      if (state.cipher !== 'aes') selectCipher('aes', true);
+      $('cipherKey').focus();
+      throw new Error(t('err.filePw'));
+    }
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const out = await encryptFileBytes(file.name, buf, pw);
+    const outName = file.name + '.ojx';
+    downloadBlob(new Blob([out], { type: 'application/octet-stream' }), outName);
+    showToast(t('vault.encrypted', { name: outName, size: out.length.toLocaleString() }));
+  } catch (err) { showToast(err.message, 'err'); }
+}
+async function onDecFileSelected(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const pw = $('cipherKey').value;
+    if (!pw) {
+      if (state.cipher !== 'aes') selectCipher('aes', true);
+      $('cipherKey').focus();
+      throw new Error(t('err.filePw'));
+    }
+    if (file.size > 96 * 1024 * 1024) throw new Error(t('err.fileTooBig'));
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const res = await decryptFileBytes(buf, pw);
+    const outName = String(res.name).replace(/[\\/:*?"<>|]/g, '_') || 'decrypted-file';
+    downloadBlob(new Blob([res.data]), outName);
+    showToast(t('vault.decrypted', { name: outName, size: res.data.length.toLocaleString() }));
+  } catch (err) { showToast(err.message, 'err'); }
+}
+
+/* ---------- Text import helper ---------- */
+function readTextIntoInput(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('inputText').value = String(reader.result || '');
+    updateCounts();
+    setStats('');
+    showToast(t('toast.imported', { name: file.name }));
+  };
+  reader.onerror = () => showToast(t('toast.readFail'), 'err');
+  reader.readAsText(file);
+}
+
+/* ---------- Lab event bindings ---------- */
+function bindLabEvents() {
+  $('btnEncrypt').addEventListener('click', handleEncrypt);
+  $('btnDecrypt').addEventListener('click', handleDecrypt);
+
+  const inp = $('inputText');
+  inp.addEventListener('input', () => { updateCounts(); setStats(''); });
+  inp.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (e.shiftKey) handleDecrypt(); else handleEncrypt();
+    }
+  });
+  $('outputText').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); e.shiftKey ? handleEncrypt() : handleDecrypt(); }
+  });
+
+  ['dragenter', 'dragover'].forEach((ev) => inp.addEventListener(ev, (e) => {
+    e.preventDefault(); e.stopPropagation(); inp.classList.add('drag-over');
+  }));
+  ['dragleave', 'dragend'].forEach((ev) => inp.addEventListener(ev, (e) => {
+    e.preventDefault(); e.stopPropagation(); inp.classList.remove('drag-over');
+  }));
+  inp.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    inp.classList.remove('drag-over');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) { readTextIntoInput(f); return; }
+    const txt = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    if (txt) { inp.value = txt; updateCounts(); setStats(''); showToast(t('toast.pasted')); }
+  });
+  ['dragover', 'drop'].forEach((ev) => window.addEventListener(ev, (e) => { if (!inp.contains(e.target)) e.preventDefault(); }));
+
+  $('btnPaste').addEventListener('click', async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (!txt) { showToast(t('toast.pasteFail'), 'err'); return; }
+      inp.value = txt; updateCounts(); setStats(''); showToast(t('toast.pasted'));
+    } catch (e) { showToast(t('toast.pasteFail'), 'err'); inp.focus(); }
+  });
+  $('btnImport').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) readTextIntoInput(f);
+  });
+  $('btnSample').addEventListener('click', () => {
+    const list = SAMPLES[state.lang] || SAMPLES.en;
+    inp.value = list[Math.floor(Math.random() * list.length)];
+    updateCounts(); setStats('');
+    showToast(t('toast.sample'));
+  });
+  $('btnClear').addEventListener('click', () => {
+    inp.value = ''; $('outputText').value = '';
+    updateCounts(); setStats('');
+    showToast(t('toast.cleared')); inp.focus();
+  });
+  $('btnCopy').addEventListener('click', () => copyText($('outputText').value));
+  $('btnDownload').addEventListener('click', () => {
+    const out = $('outputText').value;
+    if (!out) { showToast(t('toast.emptyOutput'), 'err'); return; }
+    downloadText(out, 'ojanix-' + state.cipher + '-' + stamp() + '.txt');
+  });
+  const swap = () => {
+    const out = $('outputText').value;
+    if (!out) { showToast(t('toast.emptyOutput'), 'err'); return; }
+    inp.value = out; $('outputText').value = '';
+    updateCounts(); setStats('');
+    inp.focus();
+  };
+  $('btnSwap').addEventListener('click', swap);
+  $('btnSwap2').addEventListener('click', swap);
+
+  $('autoDetect').addEventListener('change', (e) => store.set('ojx4_auto', e.target.checked ? '1' : '0'));
+  $('cipherKey').addEventListener('input', () => { if (CIPHER_META[state.cipher].needs === 'password') updateKeyStrength(); });
+  $('toggleKeyVis').addEventListener('click', () => {
+    const k = $('cipherKey');
+    const show = k.type === 'password';
+    k.type = show ? 'text' : 'password';
+    $('keyEyeIcon').className = show ? 'fas fa-eye' : 'fas fa-eye-slash';
+  });
+  $('genKey').addEventListener('click', () => {
+    const c = state.cipher;
+    const kind = (c === 'vigenere' || c === 'ojx-expert') ? 'letters' : (c === 'aes' ? 'strong' : 'pass');
+    $('cipherKey').value = genRandomKey(kind);
+    updateKeyStrength();
+    showToast(t('toast.keyGenerated'));
+  });
+  $('caesarRange').addEventListener('input', () => {
+    $('caesarVal').textContent = $('caesarRange').value;
+    store.set('ojx4_shift', $('caesarRange').value);
+  });
+  $('btnClearHistory').addEventListener('click', () => {
+    if (!state.history.length) return;
+    state.history = [];
+    store.set('ojx4_history', '[]');
+    renderHistory();
+    showToast(t('toast.historyCleared'));
+  });
+
+  $('btnFileEncrypt').addEventListener('click', () => $('encFileInput').click());
+  $('btnFileDecrypt').addEventListener('click', () => $('decFileInput').click());
+  $('encFileInput').addEventListener('change', onEncFileSelected);
+  $('decFileInput').addEventListener('change', onDecFileSelected);
+
+  $('langToggle').addEventListener('click', () => {
+    state.lang = state.lang === 'ru' ? 'en' : 'ru';
+    store.set('ojx4_lang', state.lang);
+    applyLang();
+    showToast(t('toast.lang'));
+  });
+  $('themeToggle').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    store.set('ojx4_theme', state.theme);
+    applyTheme();
+  });
+  $$('.swatch').forEach((s) => s.addEventListener('click', () => {
+    state.accent = s.dataset.accent;
+    store.set('ojx4_accent', state.accent);
+    applyAccent();
+  }));
+}
+
+/* =========================================================================
+   App part 2: tabs, OJANix Playground UI, Share UI
+   ========================================================================= */
+function switchTab(tab) {
+  if (!document.getElementById('tab-' + tab)) tab = 'lab';
+  $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  $$('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab));
+  state.tab = tab;
+  store.set('ojx4_tab', tab);
+  if (tab === 'playground' && !playgroundStarted) {
+    playgroundStarted = true;
+    if ($('ojanixCode').value.trim()) runOjanixCode(true);
+  }
+}
+function bindTabEvents() {
+  $$('.tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+}
+
+/* ---------- Playground ---------- */
+let currentDoc = '';
+let codeSaveTimer = null;
+let playgroundStarted = false;
+const GUIDE_KEYS = ['guide.1', 'guide.2', 'guide.3', 'guide.4', 'guide.5', 'guide.6', 'guide.7', 'guide.8', 'guide.9', 'guide.10', 'guide.11', 'guide.12'];
+
+function renderGuide() {
+  const grid = $('guideGrid');
+  grid.innerHTML = '';
+  GUIDE_KEYS.forEach((k) => {
+    const d = document.createElement('div');
+    d.className = 'guide-item';
+    d.innerHTML = t(k);
+    grid.appendChild(d);
+  });
+}
+function renderExamples() {
+  const sel = $('exampleSelect');
+  sel.innerHTML = '';
+  const ph = document.createElement('option');
+  ph.value = ''; ph.textContent = t('play.examples');
+  sel.appendChild(ph);
+  PLAY_EXAMPLES.forEach((ex, i) => {
+    const o = document.createElement('option');
+    o.value = String(i); o.textContent = t(ex.titleKey);
+    sel.appendChild(o);
+  });
+  sel.value = '';
+}
+function saveCodeSoon() {
+  clearTimeout(codeSaveTimer);
+  codeSaveTimer = setTimeout(() => store.set('ojx4_code', $('ojanixCode').value), 300);
+}
+function runOjanixCode(silent) {
+  const code = $('ojanixCode').value;
+  if (!code.trim()) { showToast(t('play.empty'), 'err'); return; }
+  try {
+    const doc = buildOjanixDoc(code);
+    currentDoc = doc;
+    $('outputFrame').srcdoc = doc;
+    if (!silent) showToast(t('play.ran'));
+  } catch (err) { showToast(err.message, 'err'); }
+}
+function bindPlayEvents() {
+  const code = $('ojanixCode');
+  code.addEventListener('input', saveCodeSoon);
+  code.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); saveCodeSoon(); runOjanixCode(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = code.selectionStart, en = code.selectionEnd;
+      code.value = code.value.slice(0, s) + '  ' + code.value.slice(en);
+      code.selectionStart = code.selectionEnd = s + 2;
+      saveCodeSoon();
+    }
+  });
+  $('btnRun').addEventListener('click', () => { saveCodeSoon(); runOjanixCode(); });
+  $('exampleSelect').addEventListener('change', (e) => {
+    const idx = parseInt(e.target.value, 10);
+    if (!Number.isNaN(idx) && PLAY_EXAMPLES[idx]) {
+      code.value = PLAY_EXAMPLES[idx].code;
+      saveCodeSoon();
+      runOjanixCode(true);
+      showToast(t(PLAY_EXAMPLES[idx].titleKey));
+    }
+  });
+  $('btnCodeImport').addEventListener('click', () => $('codeFileInput').click());
+  $('codeFileInput').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      code.value = String(reader.result || '');
+      saveCodeSoon();
+      runOjanixCode(true);
+      showToast(t('toast.codeImported', { name: f.name }));
+    };
+    reader.onerror = () => showToast(t('toast.readFail'), 'err');
+    reader.readAsText(f);
+  });
+  $('btnCodeExport').addEventListener('click', () => {
+    if (!code.value.trim()) { showToast(t('play.empty'), 'err'); return; }
+    downloadBlob(new Blob([code.value], { type: 'text/plain;charset=utf-8' }), 'ojanix-program-' + stamp() + '.ojx');
+    showToast(t('play.exported'));
+  });
+  $('btnCodeClear').addEventListener('click', () => {
+    code.value = '';
+    store.set('ojx4_code', '');
+    currentDoc = '';
+    $('outputFrame').srcdoc = '';
+    showToast(t('play.cleared'));
+    code.focus();
+  });
+  $('btnCopyHtml').addEventListener('click', () => {
+    if (!currentDoc && code.value.trim()) currentDoc = buildOjanixDoc(code.value);
+    copyText(currentDoc, t('play.copiedHtml'));
+  });
+}
+
+/* ---------- Share ---------- */
+const SHARE_DESC = { basic: 'share.levelDesc.basic', advanced: 'share.levelDesc.advanced', expert: 'share.levelDesc.expert' };
+function renderShareLevel() {
+  $$('#shareLevelSeg .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.shareDifficulty === state.shareLevel));
+  $('shareLevelDesc').textContent = t(SHARE_DESC[state.shareLevel]);
+}
+function generateShareCode() {
+  const code = $('shareCodeInput').value;
+  if (!code.trim()) { showToast(t('share.enterText'), 'err'); return; }
+  const key = $('shareKey').value || 'OJANIX';
+  let result;
+  if (state.shareLevel === 'basic') {
+    result = 'OJANIX:BASIC:' + bytesToB64(utf8(code));
+  } else if (state.shareLevel === 'advanced') {
+    result = 'OJANIX:ADVANCED:' + bytesToB64(utf8(Array.from(code).reverse().join('')));
+  } else {
+    result = 'OJANIX:EXPERT:' + key + ':' + bytesToB64(xorBytes(utf8(code), utf8(key)));
+  }
+  $('shareCodeOutput').value = result;
+  showToast(t('toast.shareGenerated'));
+}
+function generateShareLink() {
+  const code = $('shareCodeInput').value;
+  if (!code.trim()) { showToast(t('share.enterText'), 'err'); return; }
+  const base = location.href.split('#')[0];
+  const link = base + '#ojx=' + b64UrlEncode(code);
+  $('shareCodeOutput').value = link;
+  copyText(link, t('toast.linkCopied'));
+}
+async function decodeShared() {
+  const raw = $('sharedCodeInput').value.trim();
+  if (!raw) { showToast(t('share.enterCode'), 'err'); return; }
+  const key = $('decodeKey').value;
+  try {
+    let res;
+    const link = raw.match(/#ojx=([A-Za-z0-9\-_]+)/);
+    if (link) res = { text: decodeUtf8Strict(b64UrlDecode(link[1]), 'err.badBase64'), alg: 'link' };
+    else if (/^OJX4:/i.test(raw)) res = await decodeOjx4(raw, { key });
+    else if (/^OJANIX:/i.test(raw)) res = decodeLegacyShare(raw, key);
+    else res = { text: decodeUtf8Strict(b64ToBytes(raw), 'err.badBase64'), alg: 'raw-b64' };
+    $('decodedContent').value = res.text;
+    showToast(t('toast.shareDecoded', { cipher: algLabel(res.alg) }));
+  } catch (err) {
+    $('decodedContent').value = '';
+    showToast(err && err.message ? err.message : t('err.autoFail'), 'err');
+  }
+}
+function bindShareEvents() {
+  $$('#shareLevelSeg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+    state.shareLevel = b.dataset.shareDifficulty;
+    renderShareLevel();
+  }));
+  $('btnGenShare').addEventListener('click', generateShareCode);
+  $('btnGenLink').addEventListener('click', generateShareLink);
+  $('btnCopyShare').addEventListener('click', () => copyText($('shareCodeOutput').value));
+  $('btnSaveShare').addEventListener('click', () => {
+    const out = $('shareCodeOutput').value;
+    if (!out) { showToast(t('toast.emptyOutput'), 'err'); return; }
+    if (out.indexOf('#ojx=') !== -1) {
+      downloadText(out + '\n', 'ojanix-share-link-' + stamp() + '.txt');
+    } else {
+      downloadText(out, 'ojanix-share-code-' + stamp() + '.ojs');
+    }
+  });
+  $('btnDecodeShare').addEventListener('click', decodeShared);
+  $('btnCopyDecoded').addEventListener('click', () => copyText($('decodedContent').value));
+  $('btnDecodedToLab').addEventListener('click', () => {
+    const val = $('decodedContent').value;
+    if (!val) { showToast(t('toast.emptyOutput'), 'err'); return; }
+    $('inputText').value = val;
+    $('outputText').value = '';
+    updateCounts(); setStats('');
+    switchTab('lab');
+    showToast(t('share.openedInLab'));
+  });
+  $('genShareKey').addEventListener('click', () => {
+    $('shareKey').value = genRandomKey('letters');
+    showToast(t('toast.keyGenerated'));
+  });
+  $('shareCodeInput').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); generateShareCode(); }
+  });
+  $('sharedCodeInput').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); decodeShared(); }
+  });
+  $('shareKey').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); generateShareCode(); }
+  });
+  $('decodeKey').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); decodeShared(); }
+  });
+}
+function handleShareLinkOnLoad() {
+  if (!location.hash || location.hash.indexOf('#ojx=') !== 0) return;
+  $('sharedCodeInput').value = location.href;
+  decodeShared();
+}
+
+/* =========================================================================
+   App part 3: Tools (hashes, codecs, password generator) + init
+   ========================================================================= */
+let hashToken = 0, hashTimer = null;
+function setHash(alg, val) {
+  const el = $('hash-' + alg);
+  const ok = !!val && val.charAt(0) !== '⚠';
+  el.textContent = ok ? val : (val || '—');
+  el.classList.toggle('empty', !ok);
+  el.dataset.value = ok ? val : '';
+}
+async function computeHashes() {
+  const token = ++hashToken;
+  const text = $('hashInput').value;
+  const algs = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+  if (!text) { algs.forEach((a) => setHash(a, '')); return; }
+  const data = utf8(text);
+  for (const a of algs) {
+    let val;
+    try {
+      if (!(globalThis.crypto && crypto.subtle)) throw new Error(t('err.noCrypto'));
+      const buf = await crypto.subtle.digest(a, data);
+      val = bytesToHex(new Uint8Array(buf));
+    } catch (e) { val = '⚠ ' + e.message; }
+    if (token !== hashToken) return;
+    setHash(a, val);
+  }
+}
+function rot13(text) {
+  return text.replace(/[A-Za-z]/g, (ch) => {
+    const base = ch <= 'Z' ? 65 : 97;
+    return String.fromCharCode(((ch.charCodeAt(0) - base + 13) % 26) + base);
+  });
+}
+function runCodec(kind) {
+  const src = $('codecInput').value;
+  if (!src) { showToast(t('toast.emptyInput'), 'err'); return; }
+  let out;
+  try {
+    switch (kind) {
+      case 'b64e': out = bytesToB64(utf8(src)); break;
+      case 'b64d': {
+        let s = src.trim().replace(/-/g, '+').replace(/_/g, '/');
+        while (s.length % 4) s += '=';
+        out = decodeUtf8Strict(b64ToBytes(s), 'err.badBase64');
+        break;
+      }
+      case 'hexe': out = bytesToHex(utf8(src)); break;
+      case 'hexd': out = decodeUtf8Strict(hexToBytes(src), 'err.badHex'); break;
+      case 'urle': out = encodeURIComponent(src); break;
+      case 'urld':
+        try { out = decodeURIComponent(src); } catch (e) { throw new Error(t('err.badUrl')); }
+        break;
+      case 'rot13': out = rot13(src); break;
+      case 'rev': out = [...src].reverse().join(''); break;
+      default: out = src;
+    }
+    $('codecOutput').value = out;
+  } catch (err) {
+    $('codecOutput').value = '';
+    showToast(err.message, 'err');
+  }
+}
+function generatePassword() {
+  const len = Math.max(6, Math.min(64, parseInt($('pwLength').value, 10) || 20));
+  $('pwLenVal').textContent = String(len);
+  const sets = [];
+  if ($('pwUpper').checked) sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
+  if ($('pwLower').checked) sets.push('abcdefghijkmnopqrstuvwxyz');
+  if ($('pwDigits').checked) sets.push('23456789');
+  if ($('pwSymbols').checked) sets.push('!@#$%^&*()-_=+[]{};:,.?');
+  const out = $('pwOutput');
+  if (!sets.length) {
+    out.value = '';
+    paintStrength($('pwStrengthBars'), $('pwStrengthLabel'), 0);
+    return;
+  }
+  const all = sets.join('');
+  const chars = [];
+  sets.forEach((set) => { if (chars.length < len) chars.push(set[randInt(set.length)]); });
+  while (chars.length < len) chars.push(all[randInt(all.length)]);
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    const tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+  }
+  out.value = chars.join('');
+  paintStrength($('pwStrengthBars'), $('pwStrengthLabel'), pwScore(out.value));
+}
+function bindToolsEvents() {
+  $('hashInput').addEventListener('input', () => {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(computeHashes, 140);
+  });
+  $$('.copy-sq').forEach((btn) => btn.addEventListener('click', () => {
+    const src = $(btn.dataset.copy);
+    copyText(src ? (src.dataset.value || '') : '');
+  }));
+  $$('[data-codec]').forEach((b) => b.addEventListener('click', () => runCodec(b.dataset.codec)));
+  $('btnCopyCodec').addEventListener('click', () => copyText($('codecOutput').value));
+  $('pwLength').addEventListener('input', generatePassword);
+  ['pwUpper', 'pwLower', 'pwDigits', 'pwSymbols'].forEach((id) => $(id).addEventListener('change', generatePassword));
+  $('btnPwGen').addEventListener('click', generatePassword);
+  $('btnPwCopy').addEventListener('click', () => copyText($('pwOutput').value));
+}
+
+/* ---------- Init ---------- */
+function init() {
+  state.theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  state.accent = ['teal', 'violet', 'amber', 'rose'].indexOf(document.documentElement.dataset.accent) !== -1
+    ? document.documentElement.dataset.accent : 'teal';
+
+  bindTabEvents();
+  bindLabEvents();
+  bindPlayEvents();
+  bindShareEvents();
+  bindToolsEvents();
+
+  applyTheme();
+  applyAccent();
+
+  $('autoDetect').checked = store.get('ojx4_auto', '1') !== '0';
+  const savedShift = parseInt(store.get('ojx4_shift', '3'), 10);
+  if (Number.isFinite(savedShift) && savedShift >= 1 && savedShift <= 32) {
+    $('caesarRange').value = String(savedShift);
+    $('caesarVal').textContent = String(savedShift);
+  }
+
+  const savedCode = store.get('ojx4_code', null);
+  $('ojanixCode').value = (savedCode !== null && savedCode !== '') ? savedCode : PLAY_EXAMPLES[0].code;
+
+  renderCipherGrid();
+  renderGuide();
+  renderExamples();
+  selectCipher(state.cipher, true);
+  renderShareLevel();
+  renderHistory();
+  applyI18n();
+  updateCounts();
+  generatePassword();
+
+  const wantShare = location.hash.indexOf('#ojx=') === 0;
+  switchTab(wantShare ? 'share' : store.get('ojx4_tab', 'lab'));
+  if (wantShare) handleShareLinkOnLoad();
+}
+init();
+</script>
+</body>
+</html>
